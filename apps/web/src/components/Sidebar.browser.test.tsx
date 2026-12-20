@@ -525,7 +525,7 @@ describe("sidebar render isolation", () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarWorkingShelfEnabled: false });
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, composerWorkingShelfEnabled: false });
 
     const activeProject = project("active");
     const threads = ["aa", "ba", "ca", "da"].map((activeOrderKey, index) => ({
@@ -633,7 +633,7 @@ describe("sidebar settle sweep", () => {
     using stack = new DisposableStack();
     const previousSettings = getClientSettings();
     stack.defer(() => __setClientSettingsForTests(previousSettings));
-    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarWorkingShelfEnabled: false });
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, composerWorkingShelfEnabled: false });
 
     const activeProject = project("active");
     const threads = ["aa", "ba", "ca", "da"].map((activeOrderKey, index) => ({
@@ -1156,7 +1156,7 @@ describe("sidebar thread card layout", () => {
     const compact = row.name === "Composer";
     __setClientSettingsForTests({
       ...DEFAULT_CLIENT_SETTINGS,
-      sidebarWorkingShelfEnabled: true,
+      composerWorkingShelfEnabled: true,
       sidebarRowLayout: layout,
     });
     const shortProject = project("web");
@@ -1361,7 +1361,7 @@ describe("sidebar thread card layout", () => {
     stack.defer(() => __setClientSettingsForTests(previousSettings));
     __setClientSettingsForTests({
       ...DEFAULT_CLIENT_SETTINGS,
-      sidebarWorkingShelfEnabled: true,
+      composerWorkingShelfEnabled: true,
       sidebarRowLayout: DEFAULT_STORED_SIDEBAR_ROW_LAYOUT,
     });
     const proj = project("t3code");

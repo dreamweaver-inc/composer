@@ -272,6 +272,7 @@ export function SidebarProjectScopeMenu({
       <ComboboxTrigger
         render={
           <SidebarHeaderIconButton
+            tooltip={!filtered && !scopedProjectGroups.length ? gt`Thread list` : undefined}
             label={
               filtered
                 ? gt`${{ projects: projectLabel }} · ${{ environments: environmentLabel }}`
