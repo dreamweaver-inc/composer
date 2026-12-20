@@ -17,8 +17,20 @@ latest() {
   [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Unexpected T3 release name."
   printf '%s\n' "$tag"
 }
+has_speech_sdk() {
+  local sdk
+  sdk=$(xcrun --sdk macosx --show-sdk-version 2>/dev/null) || return 1
+  [[ ${sdk%%.*} =~ ^[0-9]+$ && ${sdk%%.*} -ge 26 ]]
+}
 build_mac() {
   [[ $(uname -s) == Darwin ]] || fail "Build the Mac app on macOS."
+  # An older standalone Command Line Tools SDK may be selected alongside a newer Xcode.
+  if ! has_speech_sdk; then
+    if [[ -z ${DEVELOPER_DIR:-} && -d /Applications/Xcode.app/Contents/Developer ]]; then
+      export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+    fi
+    has_speech_sdk || fail "Composer's speech helper needs the macOS 26 SDK or newer. Install Xcode 26 or newer and select it with DEVELOPER_DIR."
+  fi
   local arch
   case $(uname -m) in
     arm64) arch=arm64 ;;

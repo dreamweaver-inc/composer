@@ -1,6 +1,6 @@
 # Composer for Mac
 
-Install [Vite+](https://viteplus.dev/guide/) and Apple's [Xcode](https://developer.apple.com/xcode/). Open Xcode once to finish setup.
+Install [Vite+](https://viteplus.dev/guide/) and [Xcode 26 or newer](https://developer.apple.com/xcode/). Open Xcode once to finish setup. The speech helper needs the macOS 26 SDK or newer. The build looks for Xcode in Applications if your command line tools are older.
 
 ```sh
 git clone https://github.com/dreamweaver-inc/composer.git
