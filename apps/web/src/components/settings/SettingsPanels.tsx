@@ -539,8 +539,7 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sidebarProjectSortOrder !== DEFAULT_UNIFIED_SETTINGS.sidebarProjectSortOrder
       ? [gt`Project order`]
       : []),
-    ...(settings.composerWorkingShelfEnabled !==
-    DEFAULT_UNIFIED_SETTINGS.composerWorkingShelfEnabled
+    ...(settings.sidebarWorkingShelfEnabled !== DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled
       ? [gt`Working section`]
       : []),
     ...(settings.sidebarAutoSettleAfterDays !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays
@@ -753,7 +752,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       panelAnimationDurationMs: DEFAULT_UNIFIED_SETTINGS.panelAnimationDurationMs,
       sidebarProjectGroupingMode: DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode,
       sidebarProjectSortOrder: DEFAULT_UNIFIED_SETTINGS.sidebarProjectSortOrder,
-      composerWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.composerWorkingShelfEnabled,
+      sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
       sidebarAutoSettleAfterDays: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
@@ -994,14 +993,13 @@ export function GeneralSettingsPanel() {
             </T>
           }
           resetAction={
-            settings.composerWorkingShelfEnabled !==
-            DEFAULT_UNIFIED_SETTINGS.composerWorkingShelfEnabled ? (
+            settings.sidebarWorkingShelfEnabled !==
+            DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled ? (
               <SettingResetButton
                 ariaLabel={gt`Reset working section to default`}
                 onClick={() =>
                   updateSettings({
-                    composerWorkingShelfEnabled:
-                      DEFAULT_UNIFIED_SETTINGS.composerWorkingShelfEnabled,
+                    sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
                   })
                 }
               />
@@ -1009,9 +1007,9 @@ export function GeneralSettingsPanel() {
           }
           control={
             <Switch
-              checked={settings.composerWorkingShelfEnabled}
+              checked={settings.sidebarWorkingShelfEnabled}
               onCheckedChange={(checked) =>
-                updateSettings({ composerWorkingShelfEnabled: Boolean(checked) })
+                updateSettings({ sidebarWorkingShelfEnabled: Boolean(checked) })
               }
               aria-label={gt`Working section`}
             />
