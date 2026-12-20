@@ -1,10 +1,20 @@
+import { useAtomValue } from "@effect/atom-react";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { threadIssueKeyOf, type ThreadIssueLink } from "@t3tools/contracts";
+import {
+  threadIssueKeyOf,
+  threadIssueKeysEqual,
+  type ScopedThreadRef,
+  type ThreadIssueLink,
+} from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { useGT } from "gt-react";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { cn } from "../../lib/utils";
+import { useRightPanelStore } from "../../rightPanelStore";
+import { environmentPresentations } from "../../state/presentation";
+import { ThreadLinkedIssueBadgeControl } from "../ThreadStatusIndicators";
 
 const modes = Schema.Literals(["repeats", "recent", "issue"]);
 const collapsedIds = Schema.Array(Schema.String);
@@ -131,30 +141,90 @@ export function useComposerThreads(threads: readonly Thread[], inFolders: boolea
   };
 }
 
+export function ComposerIssueButton({
+  threadRef,
+  issues,
+  onActivate,
+  className,
+}: {
+  threadRef: ScopedThreadRef;
+  issues: readonly ThreadIssueLink[];
+  onActivate: () => void;
+  className?: string;
+}) {
+  const offersIssues = useAtomValue(
+    environmentPresentations.serverConfigsAtom,
+    (configs) => configs.get(threadRef.environmentId)?.environment.capabilities.issues === true,
+  );
+  const single = issues.length === 1 && offersIssues ? issues[0] : undefined;
+  return (
+    <ThreadLinkedIssueBadgeControl
+      render={
+        <button
+          type="button"
+          className={cn(
+            "inline-flex h-7 min-w-0 shrink-0 cursor-pointer items-center justify-center rounded-md px-1.5 font-normal text-sidebar-foreground/70 hover:bg-foreground/8 hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-current",
+            className,
+          )}
+        />
+      }
+      environmentId={threadRef.environmentId}
+      threadRef={threadRef}
+      issues={issues}
+      plain
+      liveStatus={false}
+      side="right"
+      onActivate={onActivate}
+      onOpenList={() => {
+        const panel = useRightPanelStore.getState();
+        if (single) panel.openIssue(threadRef, single);
+        else panel.open(threadRef, "pull-requests");
+        onActivate();
+      }}
+    />
+  );
+}
+
 export function ComposerIssueHeading({
   group,
   toggle,
+  thread,
+  onActivate,
 }: {
   group: Group;
   toggle: (id: string) => void;
+  thread: Thread;
+  onActivate: (ref: ScopedThreadRef) => void;
 }) {
   const gt = useGT();
+  const threadRef = scopeThreadRef(thread.environmentId, thread.id);
+  // The same Linear issue can have different local project IDs on two machines.
+  const shared = group.issue;
+  const issue = shared && linearIssues(thread).find((link) => threadIssueKeysEqual(link, shared));
   return (
-    <li className="mt-1 list-none">
+    <li className="mt-1 grid list-none items-center">
       <button
         type="button"
         data-sidebar-row={group.id}
         aria-expanded={!group.collapsed}
-        aria-description={group.issue?.title}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm font-normal text-sidebar-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-current"
+        aria-description={issue?.title}
+        className="col-start-1 row-start-1 flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left text-sm font-normal text-sidebar-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-current"
         onClick={() => toggle(group.id)}
       >
         <ChevronDownIcon className={cn("size-3.5 shrink-0", group.collapsed && "-rotate-90")} />
-        <span className="min-w-0 flex-1 truncate">
-          {group.issue?.displayKey ?? gt`Other threads`}
+        <span className={issue ? "sr-only" : "truncate"}>
+          {issue?.displayKey ?? gt`Other threads`}
         </span>
-        <span className="text-xs tabular-nums">{group.members.length}</span>
+        <span className="ms-auto text-xs tabular-nums">{group.members.length}</span>
       </button>
+      {issue ? (
+        <ComposerIssueButton
+          className="col-start-1 row-start-1 ms-7 max-w-[70%] justify-self-start"
+          threadRef={threadRef}
+          issues={[issue]}
+          onActivate={() => onActivate(threadRef)}
+        />
+      ) : null}
     </li>
   );
 }

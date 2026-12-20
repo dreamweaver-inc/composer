@@ -52,6 +52,7 @@ import {
 import { cn } from "../lib/utils";
 import { textDirection } from "../textDirection";
 import {
+  preloadIssueDetailPanel,
   preloadPullRequestDetailPanel,
   preloadThreadPullRequestsPanel,
 } from "./chat/rightPanelSurfacePreload";
@@ -708,9 +709,7 @@ function ThreadLinkBadge({
       <span
         className={cn(
           "contents font-normal text-xs tabular-nums",
-          plain
-            ? "text-sm leading-5 text-sidebar-foreground/65 hover:text-sidebar-foreground"
-            : toneClassName,
+          plain ? "text-sm leading-5 text-inherit" : toneClassName,
         )}
       >
         {plain ? null : <Icon aria-hidden className="size-3 shrink-0" />}
@@ -788,6 +787,8 @@ export function ThreadLinkedIssueBadgeControl({
   const gt = useGT();
   const firstIssue = issues[0];
   const issueCount = issues.length;
+  const preload =
+    plain && issueCount === 1 ? preloadIssueDetailPanel : preloadThreadPullRequestsPanel;
   const issueState = useSidebarLinkedIssueState(environmentId, liveStatus ? issues : undefined);
   const issueStatus = issueState === null ? null : issueStatePresentation(issueState);
   const issueLabel =
@@ -806,8 +807,8 @@ export function ThreadLinkedIssueBadgeControl({
     render,
     props: {
       "aria-label": issueLabel,
-      onPointerEnter: preloadThreadPullRequestsPanel,
-      onFocus: preloadThreadPullRequestsPanel,
+      onPointerEnter: preload,
+      onFocus: preload,
       onPointerDown: (event: MouseEvent<HTMLElement>) => event.stopPropagation(),
       onClick: (event: MouseEvent<HTMLElement>) => {
         event.preventDefault();
@@ -825,7 +826,9 @@ export function ThreadLinkedIssueBadgeControl({
       plain={plain}
       text={
         plain
-          ? issues.map((issue) => issue.displayKey).join(", ")
+          ? issueCount === 1
+            ? firstIssue.displayKey
+            : `${firstIssue.displayKey} +${issueCount - 1}`
           : issueCount === 1
             ? firstIssue.displayKey.replace(/^#/, "")
             : `+${issueCount}`

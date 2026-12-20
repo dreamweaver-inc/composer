@@ -951,7 +951,8 @@ describe("sidebar thread card layout", () => {
   const RUNNING_TERMINALS = ["term-1"];
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
-    { name: "Composer", layout: {}, heights: [40, 60, 40, 40, 40], reserved: [40, 40, 40, 40, 40] },
+    // At this width the linked title uses its second line beside the ticket and Settle.
+    { name: "Composer", layout: {}, heights: [40, 60, 60, 40, 40], reserved: [40, 40, 40, 40, 40] },
     {
       name: "original layout",
       layout: DEFAULT_STORED_SIDEBAR_ROW_LAYOUT,

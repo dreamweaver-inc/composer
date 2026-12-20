@@ -694,6 +694,26 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   will-change: var(--visible-animation-will-change, auto);
 }
 
+@keyframes composer-working-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+  55%,
+  75% {
+    opacity: 0.23;
+    transform: scale(0.86);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .composer-working-dots > span {
+    animation: composer-working-pulse 1200ms ease-in-out infinite;
+    animation-play-state: var(--visible-animation-state, paused);
+  }
+}
+
 @keyframes live-activity-focus {
   from {
     transform: translateX(0);

@@ -4313,6 +4313,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               key={issueGroup.id}
                               group={issueGroup}
                               toggle={issueList.toggle}
+                              thread={
+                                issueGroup.members.find(
+                                  (member) => threadShellKey(member) === routeThreadKey,
+                                ) ?? thread
+                              }
+                              onActivate={navigateToThread}
                             />,
                           );
                         }
