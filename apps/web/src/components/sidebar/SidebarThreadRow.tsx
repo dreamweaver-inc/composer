@@ -1472,7 +1472,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         "min-w-0 text-start text-sm transition-opacity motion-reduce:transition-none",
         sidebarRowItemFlexClassName({ id: "title", form: null, key: "title" }, titleStretches),
         "font-normal",
-        compact && "text-base leading-5",
+        compact && "text-xs leading-5",
         isRegeneratingTitle
           ? "relative truncate text-muted-foreground"
           : variant !== "slim"
@@ -2310,7 +2310,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             <div
               className={cn(
                 "flex min-w-0 flex-1 items-center gap-1.5 overflow-x-clip",
-                compact && "items-start gap-2 @max-[19rem]/row:gap-1",
+                compact && "gap-2 @max-[19rem]/row:gap-1",
                 LINE_BADGE_ROOM_CLASS_NAME,
               )}
             >
@@ -2629,7 +2629,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
               ref={isRegeneratingTitle ? observeVisibleAnimation : undefined}
               className={cn(
                 "min-w-0 flex-1 truncate",
-                "font-normal text-base",
+                "font-normal text-xs leading-5",
                 isRegeneratingTitle
                   ? "relative text-muted-foreground"
                   : props.isSettled && !props.isHighlighted && !props.isRouteActive
