@@ -6038,8 +6038,10 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " issue"],
-        "other": ["Updated ", ["count"], " issues"]
+        "one": ["Zaktualizowano ", ["count"], " zgłoszenie"],
+        "other": ["Zaktualizowano ", ["count"], " zgłoszeń"],
+        "few": ["Zaktualizowano ", ["count"], " zgłoszenia"],
+        "many": ["Zaktualizowano ", ["count"], " zgłoszeń"]
       }
     ]
   ],
@@ -6048,8 +6050,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to update ", ["count"], " issue"],
-        "other": ["Tried to update ", ["count"], " issues"]
+        "one": ["Podjęto próbę aktualizacji ", ["count"], " zgłoszenia"],
+        "other": ["Podjęto próbę aktualizacji ", ["count"], " zgłoszeń"],
+        "few": ["Podjęto próbę aktualizacji ", ["count"], " zgłoszeń"],
+        "many": ["Podjęto próbę aktualizacji ", ["count"], " zgłoszeń"]
       }
     ]
   ],

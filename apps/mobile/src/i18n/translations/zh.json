@@ -5324,8 +5324,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " issue"],
-        "other": ["Updated ", ["count"], " issues"]
+        "one": ["已更新 ", ["count"], " 个问题"],
+        "other": ["已更新 ", ["count"], " 个问题"]
       }
     ]
   ],
@@ -5334,8 +5334,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to update ", ["count"], " issue"],
-        "other": ["Tried to update ", ["count"], " issues"]
+        "one": ["已尝试更新 ", ["count"], " 个问题"],
+        "other": ["已尝试更新 ", ["count"], " 个问题"]
       }
     ]
   ],

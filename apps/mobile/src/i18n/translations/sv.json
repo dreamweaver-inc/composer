@@ -5695,8 +5695,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " issue"],
-        "other": ["Updated ", ["count"], " issues"]
+        "one": [["count"], " ärende uppdaterat"],
+        "other": [["count"], " ärenden uppdaterade"]
       }
     ]
   ],
@@ -5705,8 +5705,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to update ", ["count"], " issue"],
-        "other": ["Tried to update ", ["count"], " issues"]
+        "one": ["Försökte uppdatera ", ["count"], " ärende"],
+        "other": ["Försökte uppdatera ", ["count"], " ärenden"]
       }
     ]
   ],

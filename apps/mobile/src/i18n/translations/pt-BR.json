@@ -5736,8 +5736,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " issue"],
-        "other": ["Updated ", ["count"], " issues"]
+        "one": [["count"], " issue atualizada"],
+        "other": [["count"], " issues atualizadas"]
       }
     ]
   ],
@@ -5746,8 +5746,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to update ", ["count"], " issue"],
-        "other": ["Tried to update ", ["count"], " issues"]
+        "one": ["Tentativa de atualizar ", ["count"], " issue"],
+        "other": ["Tentativa de atualizar ", ["count"], " issues"]
       }
     ]
   ],

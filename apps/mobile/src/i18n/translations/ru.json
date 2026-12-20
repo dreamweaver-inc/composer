@@ -6012,8 +6012,10 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " issue"],
-        "other": ["Updated ", ["count"], " issues"]
+        "one": ["Обновлена ", ["count"], " задача"],
+        "other": ["Обновлено ", ["count"], " задач"],
+        "few": ["Обновлены ", ["count"], " задачи"],
+        "many": ["Обновлено ", ["count"], " задач"]
       }
     ]
   ],
@@ -6022,8 +6024,10 @@
       "count",
       "plural",
       {
-        "one": ["Tried to update ", ["count"], " issue"],
-        "other": ["Tried to update ", ["count"], " issues"]
+        "one": ["Попытка обновить ", ["count"], " задачу"],
+        "other": ["Попытка обновить ", ["count"], " задач"],
+        "few": ["Попытка обновить ", ["count"], " задачи"],
+        "many": ["Попытка обновить ", ["count"], " задач"]
       }
     ]
   ],

@@ -5511,8 +5511,8 @@
       "count",
       "plural",
       {
-        "one": ["Updated ", ["count"], " issue"],
-        "other": ["Updated ", ["count"], " issues"]
+        "one": ["課題を", ["count"], "件更新しました"],
+        "other": ["課題を", ["count"], "件更新しました"]
       }
     ]
   ],
@@ -5521,8 +5521,8 @@
       "count",
       "plural",
       {
-        "one": ["Tried to update ", ["count"], " issue"],
-        "other": ["Tried to update ", ["count"], " issues"]
+        "one": ["課題", ["count"], "件の更新を試みました"],
+        "other": ["課題", ["count"], "件の更新を試みました"]
       }
     ]
   ],
