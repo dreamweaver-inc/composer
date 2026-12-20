@@ -1,3 +1,7 @@
+# Composer
+
+This is Dreamweaver’s unofficial fork of T3 Code. Work on `composer` or a topic branch based on it. Use [the Composer guide](docs/operations/composer.md) to bring in a stable T3 release. Keep the original repository as a read-only upstream. The T3 conventions below describe the shared codebase.
+
 # T3 Code
 
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server wraps provider CLIs and agents (Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi, Muse Code, fx) and serves web, desktop, and mobile clients.

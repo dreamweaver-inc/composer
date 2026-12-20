@@ -1,8 +1,5 @@
-# Security policy
+# Security
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+[Send a private report to Dreamweaver](https://github.com/dreamweaver-inc/composer/security/advisories/new) for a problem in Composer. Tell us which version you used and how to reproduce it. Leave out credentials and private data.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+If the problem also affects T3 Code or a service run by T3 Tools, follow [their disclosure policy](https://t3.codes/security-policy).

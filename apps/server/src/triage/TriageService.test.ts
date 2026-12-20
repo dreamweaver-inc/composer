@@ -16,15 +16,22 @@ import * as VcsProcess from "../vcs/VcsProcess.ts";
 import * as TriageService from "./TriageService.ts";
 import { pickSourceRef } from "./TriageService.ts";
 
-const MAIN = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/main";
+const COMPOSER = "a1dc856ee61278d0199c36d4bcdef5fdea4d21fe\trefs/heads/composer";
 
 it("clones the server's release tag, peeling annotated tags to their commit", () => {
-  assert.deepEqual(pickSourceRef(`${MAIN}\n7027b1f\trefs/tags/v0.1.1\n`, "0.1.1"), {
+  assert.deepEqual(pickSourceRef(COMPOSER, "0.1.1"), {
+    ref: "composer",
+    commit: COMPOSER.split("\t")[0],
+  });
+  assert.deepEqual(pickSourceRef(`${COMPOSER}\n7027b1f\trefs/tags/v0.1.1\n`, "0.1.1"), {
     ref: "v0.1.1",
     commit: "7027b1f",
   });
   assert.deepEqual(
-    pickSourceRef(`${MAIN}\n1111111\trefs/tags/v0.1.1\n2222222\trefs/tags/v0.1.1^{}\n`, "0.1.1"),
+    pickSourceRef(
+      `${COMPOSER}\n1111111\trefs/tags/v0.1.1\n2222222\trefs/tags/v0.1.1^{}\n`,
+      "0.1.1",
+    ),
     { ref: "v0.1.1", commit: "2222222" },
   );
 });
