@@ -156,6 +156,7 @@ import { useThreadRunningTerminalIds } from "../../state/terminalSessions";
 import { InlineButton } from "../ui/button";
 import { ComposerIssueButton } from "./ComposerThreads";
 import { AttentionDot } from "./SidebarStatusDot";
+import { ThreadCharacter } from "./ThreadCharacter";
 import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -903,6 +904,7 @@ export function ThreadTopStatusLabel(props: {
 
 type SidebarThreadRowProps = {
   thread: SidebarThreadSummary;
+  characterIndex?: number | undefined;
   // "folder" is a one-line row inside a boring sidebar project folder;
   // "folder-multiline" adds the card's top and bottom line items under it.
   // "outline" is a row under a thread group.
@@ -1331,6 +1333,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   };
 
   const compact = props.layout === DEFAULT_SIDEBAR_ROW_LAYOUT;
+  const character =
+    compact && props.characterIndex !== undefined ? (
+      <ThreadCharacter index={props.characterIndex} />
+    ) : null;
   const fixedActions = compact && variantAction === "settle";
   const working = status === "working" || status === "preparing";
   const attention = threadAttentionKind(status);
@@ -2076,6 +2082,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               </span>
             )}
             {outline && !compact ? projectFavicon : null}
+            {character}
             {leadingStatus}
             {draftIndicator}
             {title}
@@ -2282,6 +2289,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         <div
           className={cn(
             "relative z-10 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
+            fixedActions && "@max-[16rem]/row:px-1.5",
             titleGrows ? "min-h-(--sidebar-card-height)" : "h-(--sidebar-card-height)",
           )}
           style={{ "--sidebar-card-height": cardHeight } as CSSProperties}
@@ -2302,10 +2310,11 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             <div
               className={cn(
                 "flex min-w-0 flex-1 items-center gap-1.5 overflow-x-clip",
-                compact && "items-start gap-2",
+                compact && "items-start gap-2 @max-[19rem]/row:gap-1",
                 LINE_BADGE_ROOM_CLASS_NAME,
               )}
             >
+              {character}
               {leadingStatus}
               {draftIndicator}
               {renderLine("top", topTokens.slice(0, leadingTopTokens))}
@@ -2442,6 +2451,7 @@ const scrollHighlightedResultIntoView = (node: HTMLLIElement | null) => {
 export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props: {
   isSettled: boolean;
   thread: SidebarThreadSummary;
+  characterIndex?: number | undefined;
   project: EnvironmentProject | null;
   projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   projectDisplayName: string | null;
@@ -2612,6 +2622,9 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
       >
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-2.5">
+            {props.characterIndex !== undefined ? (
+              <ThreadCharacter index={props.characterIndex} />
+            ) : null}
             <span
               ref={isRegeneratingTitle ? observeVisibleAnimation : undefined}
               className={cn(

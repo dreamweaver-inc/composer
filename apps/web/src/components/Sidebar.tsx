@@ -190,6 +190,7 @@ import {
 import type { SidebarThreadSummary } from "../types";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { ComposerIssueHeading, useComposerThreads } from "./sidebar/ComposerThreads";
+import { useThreadCharacters } from "./sidebar/ThreadCharacter";
 import { cn } from "~/lib/utils";
 import {
   buildDraftActionMenuItems,
@@ -1607,6 +1608,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       titleLimit: 50,
     });
   const threadSearchResults = [...threadTitleResults, ...threadContentResults];
+  const threadCharacters = useThreadCharacters(
+    [...pinnedThreads, ...activeThreads, ...workingThreads].map(threadShellKey),
+    [
+      ...visibleSnoozedThreads,
+      ...renderedSettledThreads,
+      ...(isSearchingThreads ? threadSearchResults : []),
+    ].map(threadShellKey),
+  );
   // Only rows listed for their messages show one, and open find on it.
   const threadSearchMatchByKey = new Map(
     threadContentResults.flatMap((thread) => {
@@ -3918,6 +3927,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         isSettled={settledThreadKeys.has(threadKey)}
                         key={threadKey}
                         thread={thread}
+                        characterIndex={threadCharacters[threadKey]}
                         project={
                           projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
                         }
@@ -4099,6 +4109,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             optimisticDrop !== null
                           }
                           thread={thread}
+                          characterIndex={threadCharacters[threadKey]}
                           variant={rowVariant}
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
