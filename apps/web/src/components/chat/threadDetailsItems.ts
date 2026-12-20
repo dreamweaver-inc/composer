@@ -5,29 +5,30 @@ import { msg } from "gt-react";
 // Ids are stored in client settings, so never rename one.
 export const THREAD_DETAILS_ITEMS = [
   { id: "environment", label: msg("Environment"), defaultVisible: true },
-  { id: "workspace", label: msg("Local checkout or worktree"), defaultVisible: true },
-  { id: "openIn", label: msg("Open in editor"), defaultVisible: true },
-  { id: "scripts", label: msg("Project scripts"), defaultVisible: true },
-  { id: "branch", label: msg("Branch and pull request"), defaultVisible: true },
+  { id: "workspace", label: msg("Local checkout or worktree"), defaultVisible: false },
+  { id: "openIn", label: msg("Open in editor"), defaultVisible: false },
+  { id: "scripts", label: msg("Project scripts"), defaultVisible: false },
+  { id: "branch", label: msg("Branch and pull request"), defaultVisible: false },
   { id: "gitActions", label: msg("Git actions"), defaultVisible: false },
-  { id: "repositories", label: msg("Repositories"), defaultVisible: true },
+  { id: "repositories", label: msg("Repositories"), defaultVisible: false },
   {
     id: "changes",
     label: msg({ context: "thread details item: version control changes" })`Changes`,
     defaultVisible: true,
   },
+  { id: "linearIssues", label: msg("Linear issue"), defaultVisible: true },
   {
     id: "servers",
     label: msg({ context: "thread details item: running dev servers" })`Servers`,
-    defaultVisible: true,
+    defaultVisible: false,
   },
-  { id: "automations", label: msg("Automations"), defaultVisible: true },
+  { id: "automations", label: msg("Automations"), defaultVisible: false },
   {
     id: "lineage",
     label: msg({ context: "thread details item: parent and child agents" })`Lineage`,
-    defaultVisible: true,
+    defaultVisible: false,
   },
-  { id: "sideChats", label: msg("Side chats"), defaultVisible: true },
+  { id: "sideChats", label: msg("Side chats"), defaultVisible: false },
   { id: "tasks", label: msg("Agent tasks"), defaultVisible: false },
   { id: "usage", label: msg("Usage limits"), defaultVisible: false },
   { id: "context", label: msg("Context window"), defaultVisible: false },
@@ -54,7 +55,7 @@ const SPLIT_FROM = { repositories: "gitActions", workspace: "environment" } as c
 function defaultVisible(item: ThreadDetailsItem, settings: ThreadDetailsItemSettings) {
   if (item.id === "usage" || item.id === "context") return settings.threadDetailsUsageEnabled;
   if (item.id === "repositories" || item.id === "workspace")
-    return settings.threadDetailsItems[SPLIT_FROM[item.id]] ?? true;
+    return settings.threadDetailsItems[SPLIT_FROM[item.id]] ?? item.defaultVisible;
   return item.defaultVisible;
 }
 
@@ -80,7 +81,7 @@ export function setThreadDetailsItem(
   // Changing the older item would otherwise change the split one's default with it.
   const split = Object.entries(SPLIT_FROM).find(([, from]) => from === item.id)?.[0];
   return split !== undefined && rest[split] === undefined
-    ? { ...next, [split]: settings.threadDetailsItems[item.id] ?? true }
+    ? { ...next, [split]: settings.threadDetailsItems[item.id] ?? false }
     : next;
 }
 
@@ -97,6 +98,7 @@ export const THREAD_DETAILS_BLOCKS = [
   { id: "scripts", group: "workspace", label: msg("Project scripts") },
   { id: "branch", group: "versionControl", label: msg("Branch and pull request") },
   { id: "git", group: "versionControl", label: msg("Git actions") },
+  { id: "linearIssues", group: null, label: msg("Linear issue") },
   { id: "repositories", group: "versionControl", label: msg("Repositories") },
   {
     id: "servers",

@@ -12465,6 +12465,7 @@
   "d7cb45af5c78b157": "Lokalny checkout lub worktree",
   "4a5b2fa42b4f00e5": "Gałąź i pull request",
   "aa3c0b142e86e0b7": "Zmiany",
+  "fe06e413a5460bfa": "Zgłoszenie w Linear",
   "89b47ad6c14843e3": "Serwery",
   "bc3eb65b3b8e1dd9": "Pochodzenie",
   "ae019410a77801db": "Zadania agenta",
@@ -23202,7 +23203,6 @@
   "ac29b0467dc525e8": "Ostatnie",
   "fedfc6fa52688598": "Według zgłoszenia",
   "c4dbb6883ec24931": "Pozostałe wątki",
-  "7e9ee9b5b7c3c170": "Strona główna Composer",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

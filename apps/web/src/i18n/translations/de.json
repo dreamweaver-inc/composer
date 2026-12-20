@@ -11538,6 +11538,7 @@
   "d7cb45af5c78b157": "Lokaler Checkout oder Worktree",
   "4a5b2fa42b4f00e5": "Branch und Pull Request",
   "aa3c0b142e86e0b7": "Änderungen",
+  "fe06e413a5460bfa": "Linear-Issue",
   "89b47ad6c14843e3": "Server",
   "bc3eb65b3b8e1dd9": "Abstammung",
   "ae019410a77801db": "Aufgaben des Agenten",
@@ -21720,7 +21721,6 @@
   "ac29b0467dc525e8": "Zuletzt aktiv",
   "fedfc6fa52688598": "Nach Issue",
   "c4dbb6883ec24931": "Andere Threads",
-  "7e9ee9b5b7c3c170": "Composer-Startseite",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

@@ -11372,6 +11372,7 @@
   "d7cb45af5c78b157": "Lokal utcheckning eller worktree",
   "4a5b2fa42b4f00e5": "Gren och pull request",
   "aa3c0b142e86e0b7": "Ändringar",
+  "fe06e413a5460bfa": "Linear-ärende",
   "89b47ad6c14843e3": "Servrar",
   "bc3eb65b3b8e1dd9": "Härkomst",
   "ae019410a77801db": "Agentuppgifter",
@@ -21528,7 +21529,6 @@
   "ac29b0467dc525e8": "Senaste",
   "fedfc6fa52688598": "Efter ärende",
   "c4dbb6883ec24931": "Övriga trådar",
-  "7e9ee9b5b7c3c170": "Composer start",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

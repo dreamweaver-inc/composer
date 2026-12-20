@@ -11484,6 +11484,7 @@
   "d7cb45af5c78b157": "Checkout local ou worktree",
   "4a5b2fa42b4f00e5": "Branche et pull request",
   "aa3c0b142e86e0b7": "Modifications",
+  "fe06e413a5460bfa": "Ticket Linear",
   "89b47ad6c14843e3": "Serveurs",
   "bc3eb65b3b8e1dd9": "Lignée",
   "ae019410a77801db": "Tâches de l’agent",
@@ -21756,7 +21757,6 @@
   "ac29b0467dc525e8": "Récents",
   "fedfc6fa52688598": "Par ticket",
   "c4dbb6883ec24931": "Autres fils",
-  "7e9ee9b5b7c3c170": "Accueil Composer",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

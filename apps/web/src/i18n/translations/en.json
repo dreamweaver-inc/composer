@@ -11246,6 +11246,7 @@
   "d7cb45af5c78b157": "Local checkout or worktree",
   "4a5b2fa42b4f00e5": "Branch and pull request",
   "aa3c0b142e86e0b7": "Changes",
+  "fe06e413a5460bfa": "Linear issue",
   "89b47ad6c14843e3": "Servers",
   "bc3eb65b3b8e1dd9": "Lineage",
   "ae019410a77801db": "Agent tasks",
@@ -21372,7 +21373,6 @@
   "ac29b0467dc525e8": "Recent",
   "fedfc6fa52688598": "By issue",
   "c4dbb6883ec24931": "Other threads",
-  "7e9ee9b5b7c3c170": "Composer home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

@@ -347,7 +347,7 @@ export default function FileBrowserPanel({
       },
     },
     dragAndDrop: { canDrop: () => false },
-    density: "compact",
+    density: "default",
     fileTreeSearchMode: "hide-non-matches",
     flattenEmptyDirectories: true,
     initialExpansion: "closed",
@@ -745,7 +745,7 @@ export default function FileBrowserPanel({
         <FileTree
           model={model}
           aria-label={gt`${{ projectName }} files`}
-          className="min-h-0 flex-1 overflow-hidden"
+          className="min-h-0 flex-1 overflow-hidden [--trees-font-size-override:0.9375rem]"
           onClickCapture={(event) => {
             if (
               event.defaultPrevented ||

@@ -161,6 +161,26 @@ function LinkedIssueRow({
       />
     </>
   );
+  if (compact && mountScope === "thread-details") {
+    return (
+      <SharedTooltipTrigger
+        render={<ThreadDetailsControl part="row" render={<a {...anchorProps} />} />}
+        label={<div className="flex min-w-0 items-center gap-2">{lines}</div>}
+        align="start"
+        variant="glass"
+        className="w-80 max-w-[calc(100vw-2rem)]"
+      >
+        {glyph}
+        <span className="shrink-0 tabular-nums">{link.displayKey}</span>
+        <span
+          className="min-w-0 truncate font-normal text-muted-foreground"
+          dir={textDirection(title)}
+        >
+          {title}
+        </span>
+      </SharedTooltipTrigger>
+    );
+  }
   return compact ? (
     <div className="pb-1.5">
       <SharedTooltipTrigger
@@ -250,7 +270,7 @@ export function ThreadDetailsIssueRows({
 // Panel parents re-render on every shell and config change; only the issue links matter here.
 export const ThreadDetailsThreadIssueRows = memo(
   function ThreadDetailsThreadIssueRows({ threadRef }: { threadRef: ScopedThreadRef }) {
-    const links = useThreadIssueLinks(threadRef);
+    const links = useThreadIssueLinks(threadRef).filter((link) => link.tracker === "linear");
     return <ThreadDetailsIssueRows links={links} threadRef={threadRef} />;
   },
   (previous, next) =>
