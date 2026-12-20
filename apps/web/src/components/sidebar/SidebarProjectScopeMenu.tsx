@@ -7,6 +7,7 @@ import type {
 } from "@t3tools/contracts";
 import { part, plural, T, useGT } from "gt-react";
 import { CheckIcon, FolderIcon, FolderPlusIcon, ListFilterIcon, SettingsIcon } from "lucide-react";
+import { ComposerListOptions } from "./ComposerThreads";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
@@ -327,6 +328,7 @@ export function SidebarProjectScopeMenu({
         finalFocus={(closeType) => closeType === "keyboard"}
         render={<TooltipScrollDismissArea holdPositionOnExit />}
       >
+        <ComposerListOptions onSelect={() => dispatchMenu({ type: "open-changed", open: false })} />
         <ComboboxSearchInput
           aria-label={gt`Search projects`}
           placeholder={gt`Search projects...`}

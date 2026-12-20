@@ -10423,7 +10423,7 @@
   "0a390286be34ef82": "Guardando",
   "aa48b4d278b7fae5": "Editando en el cuadro de mensaje",
   "49414ffb9aed57ab": "Quitar de la cola",
-  "de5c52c3f47ff209": "Enviado por T3 Code",
+  "4813705daec1f592": "Sent by Composer",
   "ded43a280aed9f20": "Abrir hilo",
   "7635dd64bbbe10ec": "Abrir automatización",
   "6f0e108a57a89d78": "Pull requests no disponibles",
@@ -13431,13 +13431,13 @@
   "41c978af6006ea19": "Más agentes en el ACP Registry",
   "2e2db5059c528f47": "Explorar",
   "53d6f3510e1d2505": "Trae tus proyectos",
-  "01c6bbc1f4d6794d": [
-    "T3 Code puede leer tu historial de sesiones de ",
+  "49c91df192c9f457": [
+    "Composer can read your ",
     {
       "i": 1,
       "v": "v"
     },
-    " para encontrar las carpetas en las que trabajaste y sus remotos de git."
+    " session history to find the folders you worked in, and their git remotes."
   ],
   "f38cfff76578bff1": "Buscar mis proyectos",
   "1c90379ba4454864": "Mostrar también mis estadísticas de uso de estos agentes, lo que puede leer su inicio de sesión para consultar límites",
@@ -18608,6 +18608,7 @@
   "5970e844f127f37f": "Quitar runtime descargado",
   "b539d9ac22f1d10e": "Reintentar estado de la configuración",
   "47707c446d5d4f6b": "Omitir por ahora",
+  "092dcacc97da56f1": "Welcome to Composer",
   "b745d481a18e6108": "Desactivado",
   "66767f7dc1521327": "Leer PR",
   "37db37a785bc7fb1": "Leer y actuar",
@@ -20111,7 +20112,6 @@
   "2cc1ee6977e4b43a": "Aprueba la app en GitHub para terminar de iniciar sesión.",
   "7979a498bb621ce5": "Un límite de solicitudes de la API de GitHub mucho mayor que con un token personal o gh login.",
   "f3884f4e29e50718": "Iniciar sesión con GitHub",
-  "edf393ff951b533a": "Te damos la bienvenida a T3 Code",
   "f932a5c20cca3fa7": "Inicia sesión abajo para disfrutar de la mejor experiencia",
   "4ce0ed431793c08c": "Iniciar sesión con Google",
   "ac1c9d60f51adb0b": "Iniciar sesión con correo electrónico",
@@ -21630,9 +21630,12 @@
   "a294d1740aa48375": "Pulsa el atajo…",
   "9648647691fbd9e4": "Cambiar atajo",
   "5d79960ab601b701": "Elegir atajo",
-  "2fbd421139ce3c29": "Atrás",
-  "c4828c33d09ed09c": "Adelante",
-  "18600b36873c0a35": "Inicio de T3 Code",
+  "74e5c49937a6b79f": "Thread list",
+  "89ed24d4aef837ae": "Group repeats",
+  "ac29b0467dc525e8": "Recent",
+  "fedfc6fa52688598": "By issue",
+  "c4dbb6883ec24931": "Other threads",
+  "7e9ee9b5b7c3c170": "Composer home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

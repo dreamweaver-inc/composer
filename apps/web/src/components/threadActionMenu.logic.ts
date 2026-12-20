@@ -7,6 +7,8 @@ import type { MessageResolver } from "../i18n/messages";
 export type ThreadActionMenuId =
   | "find"
   | "popout"
+  | "project"
+  | "new-thread-in-project"
   | "new-thread-on-branch"
   | "turn-into-project"
   | "project-settings"
@@ -137,6 +139,8 @@ export interface ThreadActionMenuState {
   readonly canShareWithGuest?: boolean;
   /** The thread's machine offers links, this client may move threads, and no move is under way. */
   readonly canContinueElsewhere?: boolean;
+  readonly projectName?: string | undefined;
+  readonly canStartInProject?: boolean;
   readonly canMoveWorkspace?: boolean;
   /** A No project thread with its own folder, on a server that can promote it. */
   readonly canTurnIntoProject?: boolean;
@@ -167,6 +171,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "organize",
     "hand-off",
     "popout",
+    "project",
     "new-thread-on-branch",
     "project-settings",
     "mark-unread",
@@ -560,6 +565,31 @@ export function buildThreadActionMenuItems(
           },
         ]
       : []),
+    ...(state.projectName
+      ? [
+          {
+            id: "project" as const,
+            label: state.projectName,
+            icon: "folder",
+            children: [
+              ...(state.canStartInProject
+                ? [
+                    {
+                      id: "new-thread-in-project" as const,
+                      label: resolve(msg("New thread")),
+                      icon: "message-square-plus",
+                    },
+                  ]
+                : []),
+              {
+                id: "project-settings" as const,
+                label: resolve(msg("Project settings")),
+                icon: "settings",
+              },
+            ],
+          },
+        ]
+      : []),
     ...(state.branch
       ? [
           {
@@ -692,7 +722,15 @@ export function buildThreadActionMenuItems(
       icon: "copy",
       children: copyChildren(state.branch, resolve),
     },
-    { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },
+    ...(state.projectName
+      ? []
+      : [
+          {
+            id: "project-settings" as const,
+            label: resolve(msg("Project settings")),
+            icon: "settings",
+          },
+        ]),
     {
       id: "archive",
       label: resolve(msg("Archive thread")),

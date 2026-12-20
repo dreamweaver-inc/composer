@@ -39,7 +39,11 @@ import {
   sidebarCardHeightRem,
 } from "./SidebarThreadRow";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { resolveSidebarRowLines, type SidebarRowLayout } from "./sidebarRowLayout";
+import {
+  DEFAULT_SIDEBAR_ROW_LAYOUT,
+  resolveSidebarRowLines,
+  type SidebarRowLayout,
+} from "./sidebarRowLayout";
 
 /**
  * As tall as a thread card with something for every item on the layout, but never shorter than the
@@ -133,7 +137,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   projectDisplayName: string | null;
   isActive: boolean;
   jumpLabel: string | null;
-  cardHeight: string;
+  cardHeight: string | null;
   onNavigate: (draftId: DraftId) => void;
   onDiscard: (draftId: DraftId) => void;
   onContextMenu: (
@@ -240,12 +244,15 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         onKeyDown={handleKeyDown}
       >
         <div
-          className="relative z-10 h-(--sidebar-card-height) px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)"
+          className={cn(
+            "relative z-10 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
+            props.cardHeight && "h-(--sidebar-card-height)",
+          )}
           style={{ "--sidebar-card-height": props.cardHeight } as CSSProperties}
         >
           <div className="flex h-5 min-w-0 items-center gap-1.5">
             <SquarePenIcon aria-hidden className={draftPenClassName} />
-            {props.project ? (
+            {props.cardHeight && props.project ? (
               <ProjectFavicon
                 project={props.project}
                 fallbackProjects={props.projectIconFallbacks}
@@ -253,10 +260,19 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               />
             ) : null}
             <span
-              className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label"
-              dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
+              className={cn(
+                "min-w-0 flex-1 truncate font-normal",
+                props.cardHeight ? "text-xs text-secondary-label" : "text-base text-foreground/90",
+              )}
+              dir={
+                !props.cardHeight
+                  ? markdownProseDirection(preview)
+                  : props.projectDisplayName
+                    ? textDirection(props.projectDisplayName)
+                    : undefined
+              }
             >
-              {props.projectDisplayName}
+              {props.cardHeight ? props.projectDisplayName : preview}
             </span>
             <span
               className={cn(
@@ -284,12 +300,14 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               {props.jumpLabel ? <JumpHintBadge label={props.jumpLabel} /> : null}
             </span>
           </div>
-          <div
-            className="mt-0.5 truncate text-start text-sm font-medium text-foreground/90"
-            dir={markdownProseDirection(preview)}
-          >
-            {preview}
-          </div>
+          {props.cardHeight ? (
+            <div
+              className="mt-0.5 truncate text-start text-sm font-normal text-foreground/90"
+              dir={markdownProseDirection(preview)}
+            >
+              {preview}
+            </div>
+          ) : null}
         </div>
       </div>
     </li>
@@ -398,7 +416,8 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
   if (drafts.length === 0) {
     return null;
   }
-  const cardHeight = `${draftCardHeightRem(props.layout)}rem`;
+  const cardHeight =
+    props.layout === DEFAULT_SIDEBAR_ROW_LAYOUT ? null : `${draftCardHeightRem(props.layout)}rem`;
   return (
     <>
       {drafts.map(({ composer, draftId, session }) => {

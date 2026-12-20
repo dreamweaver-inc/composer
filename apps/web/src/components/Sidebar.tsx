@@ -189,6 +189,7 @@ import {
 } from "../threadRoutes";
 import type { SidebarThreadSummary } from "../types";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
+import { ComposerIssueHeading, useComposerThreads } from "./sidebar/ComposerThreads";
 import { cn } from "~/lib/utils";
 import {
   buildDraftActionMenuItems,
@@ -664,10 +665,11 @@ function useSidebarThreads(input: {
             canShowLess: showAll && hidden.length > 0,
           };
         });
+  const issueList = useComposerThreads(activeThreads, folderGroups !== null);
   const orderedThreads = [
     ...pinnedThreads,
     ...(projectFolders === null
-      ? activeThreads
+      ? issueList.ordered
       : projectFolders.flatMap((folder) => folder.threads)),
     ...visibleWorkingThreads,
     ...visibleSnoozedThreads,
@@ -727,7 +729,13 @@ function useSidebarThreads(input: {
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
-    orderedThreadKeys: orderedThreads.map(threadShellKey),
+    issueList,
+    orderedThreadKeys: orderedThreads
+      .filter(
+        (thread) =>
+          !issueList.groupOf.get(thread)?.collapsed || threadShellKey(thread) === routeRowThreadKey,
+      )
+      .map(threadShellKey),
     threadByKey: new Map(orderedThreads.map((thread) => [threadShellKey(thread), thread] as const)),
     settledThreadKeys: new Set(settledThreads.map(threadShellKey)),
     snoozedThreadKeys: new Set(snoozedThreads.map(threadShellKey)),
@@ -1481,6 +1489,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     renderedSettledThreads,
     visibleSnoozedThreads,
     visibleWorkingThreads,
+    issueList,
     orderedThreadKeys: allOrderedThreadKeys,
     threadByKey,
     settledThreadKeys,
@@ -2476,7 +2485,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       list.flatMap((thread): SidebarListItem[] => {
         const key = scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id));
         const outline = outlines.get(key);
-        if (!outline) return [{ kind: "thread", key, section }];
+        if (!outline)
+          return [
+            {
+              kind: "thread",
+              key,
+              section,
+              ...(issueList.groupOf.get(thread)?.collapsed && key !== routeRowThreadKey
+                ? { hidden: true }
+                : {}),
+            },
+          ];
         const group = outline.group.id;
         return [
           ...(outline.members[0] === thread
@@ -2516,7 +2535,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const pinnedRows = rowsOf(pinnedThreads, "pinned");
     items.push(...pinnedRows);
     items.push({ kind: "marker", marker: "pinned-divider" });
-    const activeRows = rowsOf(activeThreads, "active");
+    const activeRows = rowsOf(issueList.ordered, "active");
     items.push({ kind: "marker", marker: "active-placeholder" });
     items.push(...activeRows);
     if (workingThreads.length > 0) {
@@ -2541,8 +2560,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : item.section +
           ":" +
           item.key +
-          (item.kind === "thread" && item.group
-            ? ":" + item.group + (item.hidden ? ":hidden" : "")
+          (item.kind === "thread"
+            ? ":" + (item.group ?? "") + (item.hidden ? ":hidden" : "")
             : item.kind === "group" && item.collapsed
               ? ":collapsed"
               : ""),
@@ -4059,6 +4078,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       const isCard =
                         section === "active" || section === "pinned" || section === "working";
                       const outline = outlines.get(threadKey);
+                      const issueGroup = issueList.groupOf.get(thread);
                       const rowVariant = outline
                         ? "outline"
                         : folderRow
@@ -4095,9 +4115,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             groupTintEnabled ? groupIconColor(outline?.group.icon) : undefined
                           }
                           layout={rowLayout}
+                          inIssueGroup={issueGroup !== undefined}
+                          groupIssue={issueGroup?.issue}
                           section={section}
                           navigationParent={
                             outline?.id ??
+                            issueGroup?.id ??
                             folderRow ??
                             (section === "working" || section === "snoozed" || section === "settled"
                               ? `shelf:${section}`
@@ -4282,8 +4305,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       if (item.kind === "thread") {
                         // Folders draw active rows in their own place below.
                         if (projectFolders !== null && item.section === "active") continue;
-                        if (!item.hidden)
-                          items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
+                        const thread = threadByKey.get(item.key)!;
+                        const issueGroup = issueList.groupOf.get(thread);
+                        if (issueGroup?.members[0] === thread) {
+                          items.push(
+                            <ComposerIssueHeading
+                              key={issueGroup.id}
+                              group={issueGroup}
+                              toggle={issueList.toggle}
+                            />,
+                          );
+                        }
+                        if (!item.hidden) items.push(renderThreadRow(thread, item.section));
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {

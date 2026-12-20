@@ -81,6 +81,8 @@ function failureToast(title: string, error: unknown, m: M) {
 export function useThreadActionMenu(input: {
   readonly threadRef: ScopedThreadRef | null;
   readonly projectCwd: string | null;
+  readonly projectName?: string | undefined;
+  readonly onNewThreadInProject?: (() => void) | undefined;
   /** Omitted where no inline title editor is rendered; the rename item is then disabled. */
   readonly onStartRename?: (() => void) | undefined;
   readonly onFind?: ((threadRef: ScopedThreadRef) => void) | undefined;
@@ -158,6 +160,8 @@ export function useThreadActionMenu(input: {
         canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
         isPoppedOut: wasPoppedOut,
         canRename: onStartRename !== undefined,
+        projectName: input.projectName,
+        canStartInProject: input.onNewThreadInProject !== undefined,
         ...(groups ? { grouped: !!thread.group, groups } : {}),
         branch: thread.branch ?? null,
         isPinned: thread.pinnedAt != null,
@@ -253,6 +257,9 @@ export function useThreadActionMenu(input: {
             to: "/$environmentId/$threadId",
             params: buildThreadRouteParams(threadRef),
           });
+          return;
+        case "new-thread-in-project":
+          input.onNewThreadInProject?.();
           return;
         case "project-settings": {
           const projects = readProjects();

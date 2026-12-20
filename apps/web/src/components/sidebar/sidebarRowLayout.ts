@@ -1,6 +1,41 @@
-import type { SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
+import {
+  type SidebarRowToken,
+  type SidebarRowLayout,
+  type StoredSidebarRowLayout,
+  isDefaultSidebarRowLayout as matchesLayout,
+  resolveSidebarRowLayout as resolveLayout,
+  storedSidebarRowLayout as storeLayout,
+} from "@t3tools/client-runtime/thread-row-layout";
 
 export * from "@t3tools/client-runtime/thread-row-layout";
+
+const composerLayout = {
+  top: ["title:wrap", "issues"],
+  middle: [],
+  bottom: [],
+  hidden: [
+    "projectIcon",
+    "projectName",
+    "environment",
+    "branch",
+    "terminals",
+    "subagents",
+    "pullRequest",
+    "agents",
+    "time",
+  ],
+} as const;
+
+export const DEFAULT_SIDEBAR_ROW_LAYOUT = resolveLayout({}, composerLayout);
+export function resolveSidebarRowLayout(stored: StoredSidebarRowLayout) {
+  return Object.keys(stored).length === 0 ? DEFAULT_SIDEBAR_ROW_LAYOUT : resolveLayout(stored);
+}
+export function isDefaultSidebarRowLayout(layout: SidebarRowLayout) {
+  return layout === DEFAULT_SIDEBAR_ROW_LAYOUT || matchesLayout(layout, composerLayout);
+}
+export function storedSidebarRowLayout(layout: SidebarRowLayout) {
+  return storeLayout(layout, composerLayout);
+}
 
 const SHARED_TEXT_CLASS_NAME = "min-w-0 max-w-max basis-0 grow-[100]";
 

@@ -9794,7 +9794,7 @@
   "0a390286be34ef82": "저장하는 중",
   "aa48b4d278b7fae5": "입력창에서 편집하는 중",
   "49414ffb9aed57ab": "대기열에서 제거",
-  "de5c52c3f47ff209": "T3 Code에서 보냄",
+  "4813705daec1f592": "Sent by Composer",
   "ded43a280aed9f20": "스레드 열기",
   "7635dd64bbbe10ec": "자동화 열기",
   "6f0e108a57a89d78": "풀 리퀘스트를 사용할 수 없음",
@@ -12696,13 +12696,13 @@
   "41c978af6006ea19": "ACP Registry의 에이전트 더 보기",
   "2e2db5059c528f47": "둘러보기",
   "53d6f3510e1d2505": "프로젝트 가져오기",
-  "01c6bbc1f4d6794d": [
-    "T3 Code는 ",
+  "49c91df192c9f457": [
+    "Composer can read your ",
     {
       "i": 1,
       "v": "v"
     },
-    " 세션 기록을 읽어 작업한 폴더와 해당 git 원격 저장소를 찾을 수 있습니다."
+    " session history to find the folders you worked in, and their git remotes."
   ],
   "f38cfff76578bff1": "내 프로젝트 찾기",
   "1c90379ba4454864": "이 에이전트들의 사용량 통계도 표시 (한도 확인을 위해 로그인 정보를 읽을 수 있음)",
@@ -17629,6 +17629,7 @@
   "5970e844f127f37f": "다운로드한 런타임 제거",
   "b539d9ac22f1d10e": "설정 상태 다시 확인",
   "47707c446d5d4f6b": "나중에 하기",
+  "092dcacc97da56f1": "Welcome to Composer",
   "b745d481a18e6108": "끔",
   "66767f7dc1521327": "PR 읽기",
   "37db37a785bc7fb1": "읽기 및 작업",
@@ -19099,7 +19100,6 @@
   "2cc1ee6977e4b43a": "로그인을 완료하려면 GitHub에서 앱을 승인하세요.",
   "7979a498bb621ce5": "개인 토큰이나 gh 로그인보다 훨씬 높은 GitHub API 속도 제한을 제공합니다.",
   "f3884f4e29e50718": "GitHub로 로그인",
-  "edf393ff951b533a": "T3 Code에 오신 것을 환영합니다",
   "f932a5c20cca3fa7": "최상의 경험을 위해 아래에서 로그인하세요",
   "4ce0ed431793c08c": "Google로 로그인",
   "ac1c9d60f51adb0b": "이메일로 로그인",
@@ -20571,9 +20571,12 @@
   "a294d1740aa48375": "단축키 누르기…",
   "9648647691fbd9e4": "단축키 변경",
   "5d79960ab601b701": "단축키 선택",
-  "2fbd421139ce3c29": "뒤로",
-  "c4828c33d09ed09c": "앞으로",
-  "18600b36873c0a35": "T3 Code 홈",
+  "74e5c49937a6b79f": "Thread list",
+  "89ed24d4aef837ae": "Group repeats",
+  "ac29b0467dc525e8": "Recent",
+  "fedfc6fa52688598": "By issue",
+  "c4dbb6883ec24931": "Other threads",
+  "7e9ee9b5b7c3c170": "Composer home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",

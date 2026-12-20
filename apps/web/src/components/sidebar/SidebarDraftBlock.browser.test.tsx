@@ -8,6 +8,7 @@ import { formatAssistantCitationForComposer } from "../../composer-logic";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { SidebarDraftBlock, useSidebarDrafts } from "./SidebarDraftBlock";
 import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "./sidebarRowLayout";
+import { DEFAULT_SIDEBAR_ROW_LAYOUT as detailedLayout } from "@t3tools/client-runtime/thread-row-layout";
 
 const NO_TERMINAL_LABELS: ReadonlyMap<string, string> = new Map();
 
@@ -29,7 +30,7 @@ function DraftBlock(props: {
       projectByKey={new Map()}
       projectDisplayNameByKey={props.projectDisplayNameByKey ?? new Map()}
       routeDraftId={routeDraftId}
-      layout={DEFAULT_SIDEBAR_ROW_LAYOUT}
+      layout={props.projectDisplayNameByKey ? detailedLayout : DEFAULT_SIDEBAR_ROW_LAYOUT}
       onNavigateToDraft={vi.fn()}
       onDraftContextMenu={vi.fn()}
       onFileDropDraft={props.onFileDropDraft ?? vi.fn()}

@@ -28,12 +28,10 @@ import {
 import { flushSync } from "react-dom";
 import { isTrailingDoubleClick } from "../Sidebar.logic";
 import { Badge } from "../ui/badge";
-import { MiddleTruncate } from "../ui/middle-truncate";
 import { toastManager } from "../ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
 import { readLocalApi } from "~/localApi";
 import { useProjects } from "../../state/entities";
-import { useProjectIconFallbacks } from "../../state/projects";
 import { threadEnvironment } from "../../state/threads";
 import { canShareWithGuestAtom } from "./guestShareAvailability";
 import { shortcutLabelForCommand } from "../../keybindings";
@@ -41,7 +39,6 @@ import { primaryServerKeybindingsAtom } from "../../state/server";
 import { useAtomValue } from "@effect/atom-react";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
-import { ProjectFavicon } from "../ProjectFavicon";
 import {
   WorkspaceBreadcrumb,
   WorkspaceBreadcrumbItem,
@@ -98,7 +95,6 @@ export const ChatHeader = memo(function ChatHeader({
   const gt = useGT();
   const projects = useProjects();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
-  const iconFallbacks = useProjectIconFallbacks(activeProject, projectGroupingSettings);
   const activeProjectName = activeProject
     ? activeProject.isScratch
       ? gt`No project`
@@ -226,6 +222,8 @@ export const ChatHeader = memo(function ChatHeader({
   const { openMenu, closeMenu } = useThreadActionMenu({
     threadRef: isServerThread ? activeThreadRef : null,
     projectCwd: activeProjectCwd,
+    projectName: activeProjectName,
+    onNewThreadInProject,
     onStartRename: startRename,
     onFind: onFindInThread,
     canShareWithGuest,
@@ -243,25 +241,30 @@ export const ChatHeader = memo(function ChatHeader({
     closeMenu();
     startRename();
   };
+  const openDraftMenu = (event: ReactMouseEvent, position: { x: number; y: number }) => {
+    if (!onOpenProjectSettings) return;
+    void readLocalApi()
+      ?.contextMenu.show(
+        [
+          {
+            id: "project-settings",
+            label: activeProjectName ?? gt`Project settings`,
+            icon: "folder",
+          },
+        ],
+        position,
+        contextMenuSourceOf(event),
+      )
+      .then((action) => {
+        if (action === "project-settings") onOpenProjectSettings();
+      });
+  };
   const handleHeaderContextMenu = (event: ReactMouseEvent) => {
-    if (renamingTitle !== null) return;
-    if (!isServerThread && onOpenProjectSettings === undefined) return;
+    if (renamingTitle !== null || (!isServerThread && !onOpenProjectSettings)) return;
     event.preventDefault();
-    if (!isServerThread) {
-      const api = readLocalApi();
-      if (!api) return;
-      void api.contextMenu
-        .show(
-          [{ id: "project-settings", label: gt`Project settings`, icon: "settings" }],
-          { x: event.clientX, y: event.clientY },
-          contextMenuSourceOf(event),
-        )
-        .then((action) => {
-          if (action === "project-settings") onOpenProjectSettings?.();
-        });
-      return;
-    }
-    openMenu({ x: event.clientX, y: event.clientY }, contextMenuSourceOf(event));
+    const position = { x: event.clientX, y: event.clientY };
+    if (isServerThread) openMenu(position, contextMenuSourceOf(event));
+    else openDraftMenu(event, position);
   };
   const handleRenameKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -276,21 +279,6 @@ export const ChatHeader = memo(function ChatHeader({
       closeRename();
     }
   };
-  const projectLabel = activeProject ? (
-    <>
-      <ProjectFavicon
-        project={activeProject}
-        fallbackProjects={iconFallbacks}
-        className="size-3.5"
-      />
-      <MiddleTruncate
-        data-slot="workspace-breadcrumb-text"
-        value={activeProjectName ?? ""}
-        showTitle={false}
-        variant="cap-aligned"
-      />
-    </>
-  ) : null;
   return (
     <div
       ref={breadcrumbContainerRef}
@@ -304,45 +292,6 @@ export const ChatHeader = memo(function ChatHeader({
         ariaLabel={gt`Thread breadcrumb`}
         className="flex-1 overflow-clip [overflow-clip-margin:2px]"
       >
-        {activeProject ? (
-          <>
-            <WorkspaceBreadcrumbItem className="shrink">
-              {onNewThreadInProject === undefined ? (
-                <SharedTooltipTrigger
-                  render={
-                    <span className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-muted-foreground" />
-                  }
-                  label={activeProjectName}
-                >
-                  {projectLabel}
-                </SharedTooltipTrigger>
-              ) : (
-                <SharedTooltipTrigger
-                  render={
-                    <button
-                      type="button"
-                      aria-label={gt`New thread in ${{ project: activeProjectName }}`}
-                      onClick={onNewThreadInProject}
-                      className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                    />
-                  }
-                  label={
-                    <>
-                      <T>
-                        New thread in <Var>{activeProjectName}</Var>
-                      </T>
-                    </>
-                  }
-                >
-                  {projectLabel}
-                </SharedTooltipTrigger>
-              )}
-            </WorkspaceBreadcrumbItem>
-            <WorkspaceBreadcrumbSeparator>
-              <WorkspaceBreadcrumbText>/</WorkspaceBreadcrumbText>
-            </WorkspaceBreadcrumbSeparator>
-          </>
-        ) : null}
         {parentThreadLink ? (
           <>
             <WorkspaceBreadcrumbItem>
@@ -375,13 +324,13 @@ export const ChatHeader = memo(function ChatHeader({
             </WorkspaceBreadcrumbSeparator>
           </>
         ) : null}
-        <WorkspaceBreadcrumbItem current className="min-w-10 flex-1">
+        <WorkspaceBreadcrumbItem current className="min-w-10 flex-1 text-base font-normal">
           {renamingTitle !== null ? (
             <input
               autoFocus
               dir="auto"
               aria-label={gt`Thread title`}
-              className="min-w-0 flex-1 rounded-sm bg-transparent text-sm font-medium text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+              className="min-w-0 flex-1 rounded-sm bg-transparent text-base font-normal text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
               defaultValue={renamingTitle}
               onBlur={(event) => {
                 if (renameCommittedRef.current) return;
@@ -418,9 +367,24 @@ export const ChatHeader = memo(function ChatHeader({
               <ChevronDownIcon
                 aria-hidden
                 data-thread-title-chevron
-                className="size-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/thread-title:opacity-100 group-focus-visible/thread-title:opacity-100"
+                className="size-3.5 shrink-0 text-muted-foreground"
               />
             </SharedTooltipTrigger>
+          ) : onOpenProjectSettings && activeProjectName ? (
+            <button
+              type="button"
+              aria-haspopup="menu"
+              className="inline-flex min-w-0 items-center gap-1 font-normal"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                openDraftMenu(event, { x: rect.left, y: rect.bottom + 4 });
+              }}
+            >
+              <WorkspaceBreadcrumbText dir={textDirection(activeThreadTitle)}>
+                {activeThreadTitle}
+              </WorkspaceBreadcrumbText>
+              <ChevronDownIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            </button>
           ) : (
             <SharedTooltipTrigger
               render={

@@ -675,6 +675,7 @@ function ThreadLinkBadge({
   toneClassName,
   text,
   capText = true,
+  plain = false,
   side = "top",
   children,
 }: {
@@ -684,6 +685,7 @@ function ThreadLinkBadge({
   text: string | number;
   /** Issue keys show in full; they are what tells neighbouring issues apart. */
   capText?: boolean | undefined;
+  plain?: boolean | undefined;
   side?: ThreadLinkBadgeSide | undefined;
   children: ReactNode;
 }) {
@@ -703,8 +705,15 @@ function ThreadLinkBadge({
         </div>
       }
     >
-      <span className={cn("contents font-normal text-xs tabular-nums", toneClassName)}>
-        <Icon aria-hidden className="size-3 shrink-0" />
+      <span
+        className={cn(
+          "contents font-normal text-xs tabular-nums",
+          plain
+            ? "text-sm leading-5 text-sidebar-foreground/65 hover:text-sidebar-foreground"
+            : toneClassName,
+        )}
+      >
+        {plain ? null : <Icon aria-hidden className="size-3 shrink-0" />}
         <span className={cn("truncate", capText && "max-w-16")}>{text}</span>
       </span>
     </SharedTooltipTrigger>
@@ -759,6 +768,7 @@ export function ThreadLinkedIssueBadgeControl({
   threadRef,
   issues,
   liveStatus = true,
+  plain = false,
   onOpenList,
   onActivate,
   side,
@@ -767,6 +777,7 @@ export function ThreadLinkedIssueBadgeControl({
   environmentId: EnvironmentId;
   threadRef: ScopedThreadRef;
   issues: ReadonlyArray<ThreadIssueLink>;
+  plain?: boolean | undefined;
   /** When false, the badge renders from `issues` without the live state lookup. */
   liveStatus?: boolean | undefined;
   onOpenList: () => void;
@@ -811,7 +822,14 @@ export function ThreadLinkedIssueBadgeControl({
       control={control}
       Icon={issueStatus?.Icon ?? IssueGlyph.issue}
       toneClassName={issueStatus?.toneClassName ?? "text-muted-foreground"}
-      text={issueCount === 1 ? firstIssue.displayKey.replace(/^#/, "") : `+${issueCount}`}
+      plain={plain}
+      text={
+        plain
+          ? issues.map((issue) => issue.displayKey).join(", ")
+          : issueCount === 1
+            ? firstIssue.displayKey.replace(/^#/, "")
+            : `+${issueCount}`
+      }
       capText={false}
       side={side}
     >

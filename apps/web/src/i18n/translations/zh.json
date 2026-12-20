@@ -9582,7 +9582,7 @@
   "0a390286be34ef82": "正在保存",
   "aa48b4d278b7fae5": "正在输入框中编辑",
   "49414ffb9aed57ab": "从队列中移除",
-  "de5c52c3f47ff209": "由 T3 Code 发送",
+  "4813705daec1f592": "Sent by Composer",
   "ded43a280aed9f20": "打开会话",
   "7635dd64bbbe10ec": "打开自动化",
   "6f0e108a57a89d78": "PR 不可用",
@@ -12427,13 +12427,13 @@
   "41c978af6006ea19": "ACP Registry 中的更多智能体",
   "2e2db5059c528f47": "浏览",
   "53d6f3510e1d2505": "导入你的项目",
-  "01c6bbc1f4d6794d": [
-    "T3 Code 可以读取你的 ",
+  "49c91df192c9f457": [
+    "Composer can read your ",
     {
       "i": 1,
       "v": "v"
     },
-    " 会话历史，以找到你工作过的文件夹及其 git 远程仓库。"
+    " session history to find the folders you worked in, and their git remotes."
   ],
   "f38cfff76578bff1": "查找我的项目",
   "1c90379ba4454864": "同时显示这些智能体的用量统计（可能会读取其登录信息以查询限额）",
@@ -17328,6 +17328,7 @@
   "5970e844f127f37f": "移除下载的运行环境",
   "b539d9ac22f1d10e": "重新获取设置状态",
   "47707c446d5d4f6b": "暂时跳过",
+  "092dcacc97da56f1": "Welcome to Composer",
   "b745d481a18e6108": "关闭",
   "66767f7dc1521327": "读取 PR",
   "37db37a785bc7fb1": "读取并操作",
@@ -18793,7 +18794,6 @@
   "2cc1ee6977e4b43a": "在 GitHub 上授权此应用以完成登录。",
   "7979a498bb621ce5": "GitHub API 请求额度远高于个人 token 或 gh 登录。",
   "f3884f4e29e50718": "使用 GitHub 登录",
-  "edf393ff951b533a": "欢迎使用 T3 Code",
   "f932a5c20cca3fa7": "在下方登录以获得最佳体验",
   "4ce0ed431793c08c": "使用 Google 登录",
   "ac1c9d60f51adb0b": "使用邮箱登录",
@@ -20217,9 +20217,12 @@
   "a294d1740aa48375": "按下快捷键…",
   "9648647691fbd9e4": "更改快捷键",
   "5d79960ab601b701": "选择快捷键",
-  "2fbd421139ce3c29": "后退",
-  "c4828c33d09ed09c": "前进",
-  "18600b36873c0a35": "T3 Code 首页",
+  "74e5c49937a6b79f": "Thread list",
+  "89ed24d4aef837ae": "Group repeats",
+  "ac29b0467dc525e8": "Recent",
+  "fedfc6fa52688598": "By issue",
+  "c4dbb6883ec24931": "Other threads",
+  "7e9ee9b5b7c3c170": "Composer home",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
