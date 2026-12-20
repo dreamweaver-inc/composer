@@ -422,7 +422,11 @@ const startup = Effect.gen(function* () {
     });
   }
 
-  yield* appIdentity.configure;
+  // On macOS let Electron select the shared profile's Keychain service from the
+  // package name first. We apply the Composer display name after whenReady below.
+  if (environment.platform !== "darwin" || !environment.isPackaged) {
+    yield* appIdentity.configure;
+  }
   yield* lifecycle.register;
   const languageReady = yield* Deferred.make<void>();
   const lifecycleContext =

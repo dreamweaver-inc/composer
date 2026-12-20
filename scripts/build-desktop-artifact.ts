@@ -4190,7 +4190,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       ? path.join(stageAppDir, WINDOWS_SERVER_RESOURCE_SOURCE_DIR, WINDOWS_SERVER_ASAR_RESOURCE)
       : undefined;
   const stagePackageJson: StagePackageJson = {
-    name: "dreamweaver-composer",
+    // Electron chooses the macOS Safe Storage service from this package name before
+    // our startup code runs. The shared profile's catalog belongs to "t3code".
+    name: options.platform === "mac" ? "t3code" : "dreamweaver-composer",
     version: appVersion,
     buildVersion: appVersion,
     t3codeCommitHash: commitHash,

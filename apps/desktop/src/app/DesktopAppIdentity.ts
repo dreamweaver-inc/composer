@@ -91,11 +91,10 @@ export const make = Effect.gen(function* () {
 
   const configure = Effect.gen(function* () {
     const commitHash = yield* resolveAboutCommitHash;
-    // On macOS Electron keys safeStorage by this internal name. Keep it stable for
-    // the existing profile's encrypted connections. The bundle and menus use displayName.
-    const storageName =
-      environment.platform === "darwin" ? "T3 Code" : environment.branding.baseName;
-    yield* electronApp.setName(`${storageName} ${environment.branding.stageLabel}`);
+    // Electron strips spaces but keeps parentheses in its User-Agent token, breaking Turnstile in preview sessions.
+    yield* electronApp.setName(
+      `${environment.branding.baseName} ${environment.branding.stageLabel}`,
+    );
     yield* electronApp.setAboutPanelOptions({
       applicationName: environment.displayName,
       applicationVersion: environment.appVersion,
