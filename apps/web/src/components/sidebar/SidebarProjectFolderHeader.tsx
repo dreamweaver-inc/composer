@@ -1,9 +1,8 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import type { ContextMenuSource } from "@t3tools/contracts";
 import { ChevronDownIcon, PinIcon, PlusIcon } from "lucide-react";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, Var } from "gt-react";
 import { memo, useState } from "react";
 
 import { observeResize } from "~/lib/observeResize";
@@ -11,27 +10,12 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
-import { useUiStateStore } from "../../uiStateStore";
-import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import { HiddenThreadDot } from "./SidebarStatusDot";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 const PROJECT_DRAG_TYPE = "application/x-t3-project-folder";
-
-const FOLDER_DOT_CLASS_NAME = {
-  attention: "bg-warning",
-  failed: "bg-error",
-  unread: "bg-success",
-  working: "bg-info",
-} as const;
-
-const FOLDER_DOT_LABEL = {
-  attention: msg({ context: "project folder status, read after its name" })`, needs you`,
-  failed: msg({ context: "project folder status, read after its name" })`, failed`,
-  unread: msg({ context: "project folder status, read after its name" })`, done`,
-  working: msg({ context: "project folder status, read after its name" })`, working`,
-} as const;
 
 function folderSection(group: SidebarProjectSnapshot) {
   return group.archived ? "archived" : group.pinned ? "pinned" : "open";
@@ -63,7 +47,6 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   ) => void;
 }) {
   const gt = useGT();
-  const m = useMessages();
   const { group, collapsed, hiddenThreads } = props;
   const [dragOver, setDragOver] = useState(false);
   const [cutOffName, setCutOffName] = useState<string | null>(null);
@@ -74,21 +57,6 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
     folderSection(props.draggedProject) === folderSection(group);
   if (dragOver && !canDrop) setDragOver(false);
   const rowId = sidebarFolderRowId(group.projectKey);
-  const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
-  const hasHiddenThreads = hiddenThreads.length > 0;
-  const dot = hasHiddenThreads
-    ? resolveSidebarFolderDot(
-        hiddenThreads.map((thread) => ({
-          ...thread,
-          lastVisitedAt: resolveThreadLastVisitedAt(
-            thread.lastVisitedAt,
-            localLastVisitedAtById[
-              scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))
-            ],
-          ),
-        })),
-      )
-    : null;
   const hasCount = collapsed && hiddenThreads.length > 0;
   return (
     <li
@@ -170,11 +138,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             className="size-3 shrink-0 text-sidebar-muted-foreground"
           />
         ) : null}
-        {dot ? (
-          <span className={cn("size-1.5 shrink-0 rounded-full", FOLDER_DOT_CLASS_NAME[dot])}>
-            <span className="sr-only">{m(FOLDER_DOT_LABEL[dot])}</span>
-          </span>
-        ) : null}
+        {hiddenThreads.length > 0 ? <HiddenThreadDot threads={hiddenThreads} /> : null}
         {/* Widens to the new-thread button while it shows; empty, it also gives back its flex gap. */}
         <span
           className={cn(

@@ -16,6 +16,22 @@ export type ThreadListStatus =
   | "limited"
   | "ready";
 
+/** What needs a response, shared by notifications and sidebar indicators. */
+export function threadAttentionKind(status: ThreadListStatus) {
+  switch (status) {
+    case "approval":
+    case "input":
+    case "action":
+    case "request":
+    case "limited":
+      return "attention" as const;
+    case "failed":
+      return "failed" as const;
+    default:
+      return null;
+  }
+}
+
 export type ThreadListStatusInput = Pick<
   EnvironmentThreadShell,
   | "hasPendingApprovals"

@@ -15,6 +15,7 @@ import { cn } from "../../lib/utils";
 import { useRightPanelStore } from "../../rightPanelStore";
 import { environmentPresentations } from "../../state/presentation";
 import { ThreadLinkedIssueBadgeControl } from "../ThreadStatusIndicators";
+import { HiddenThreadDot } from "./SidebarStatusDot";
 
 const modes = Schema.Literals(["repeats", "recent", "issue"]);
 const collapsedIds = Schema.Array(Schema.String);
@@ -215,7 +216,10 @@ export function ComposerIssueHeading({
         <span className={issue ? "sr-only" : "truncate"}>
           {issue?.displayKey ?? gt`Other threads`}
         </span>
-        <span className="ms-auto text-xs tabular-nums">{group.members.length}</span>
+        <span className="ms-auto flex items-center gap-2 text-xs tabular-nums">
+          {group.collapsed ? <HiddenThreadDot threads={group.members} attentionOnly /> : null}
+          {group.members.length}
+        </span>
       </button>
       {issue ? (
         <ComposerIssueButton

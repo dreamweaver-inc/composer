@@ -112,6 +112,7 @@ import {
   hasUnseenCompletion,
   resolveThreadListRowStatus,
   shouldRecedeThreadListRow,
+  threadAttentionKind,
   type ThreadListStatus,
 } from "@t3tools/client-runtime/state/thread-status";
 import {
@@ -154,6 +155,7 @@ import { shouldShowInstanceBadge, type ProviderInstanceEntry } from "../../provi
 import { useThreadRunningTerminalIds } from "../../state/terminalSessions";
 import { InlineButton } from "../ui/button";
 import { ComposerIssueButton } from "./ComposerThreads";
+import { AttentionDot } from "./SidebarStatusDot";
 import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -245,7 +247,7 @@ function WorkingDots() {
     <span
       aria-hidden
       ref={observeVisibleAnimation}
-      className="composer-working-dots pointer-events-none grid grid-cols-3 gap-0.5 text-sidebar-foreground peer-hover/snooze:invisible peer-has-[:focus-visible]/snooze:invisible"
+      className="composer-working-dots grid grid-cols-3 gap-0.5 text-sidebar-foreground"
     >
       {/* Each column lights from the bottom up, with a slight stagger across the square. */}
       {[440, 520, 600, 220, 300, 380, 0, 80, 160].map((delay) => (
@@ -1331,6 +1333,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const compact = props.layout === DEFAULT_SIDEBAR_ROW_LAYOUT;
   const fixedActions = compact && variantAction === "settle";
   const working = status === "working" || status === "preparing";
+  const attention = threadAttentionKind(status);
   const snoozeButton = showSnoozeButton ? (
     <SnoozeMenuButton
       open={snoozeMenuOpen}
@@ -1341,21 +1344,25 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       onDismissWoke={handleDismissWoke}
     />
   ) : null;
-  // Snooze borrows the leading space. Pointing at the title or a ticket never hides a running pulse.
+  // Only pointing directly at Snooze swaps out an indicator. The title and ticket stay put.
   const leadingStatus = fixedActions ? (
     <span className="relative -mx-1 flex h-5 w-6 shrink-0 items-center justify-center">
       {snoozeButton ? (
         <span
           className={cn(
             "peer/snooze absolute inset-x-0 -inset-y-1 flex items-stretch justify-center rounded-md opacity-0 has-[:focus-visible]:opacity-100",
-            working ? "hover:opacity-100" : "group-any-hover/sidebar-row:opacity-100",
+            working || attention ? "hover:opacity-100" : "group-any-hover/sidebar-row:opacity-100",
             snoozeMenuOpen && "opacity-100",
           )}
         >
           {snoozeButton}
         </span>
       ) : null}
-      {working && !snoozeMenuOpen ? <WorkingDots /> : null}
+      {(working || attention) && !snoozeMenuOpen ? (
+        <span className="pointer-events-none peer-hover/snooze:invisible peer-has-[:focus-visible]/snooze:invisible">
+          {attention ? <AttentionDot kind={attention} /> : <WorkingDots />}
+        </span>
+      ) : null}
     </span>
   ) : null;
   const rowSurfaceClassName = cn(
