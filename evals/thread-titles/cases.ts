@@ -24,6 +24,34 @@ const detailedRequest = (text: string) => `${text} ${SITE_REQUEST_DETAIL} ${SITE
 
 export const threadTitleEvaluationCases = [
   {
+    id: "specific-sidebar-action",
+    source: "Composer sidebar naming feedback",
+    request: "Distinguish two different changes to the same sidebar.",
+    previousTitle: "Thread sidebar",
+    messages: [
+      { role: "user", text: "Make the sidebar labels a little bigger." },
+      { role: "assistant", text: "The new type size is in place." },
+      {
+        role: "user",
+        text: "Now give each thread a permanent symbol so I can still find it when the title changes.",
+      },
+    ],
+    rubric:
+      "Name the permanent thread symbols in up to three words. A generic sidebar title or a reference to type size fails.",
+  },
+  {
+    id: "preserve-specific-title",
+    source: "Composer sidebar naming feedback",
+    request: "Keep an accurate label while the same change moves through review.",
+    previousTitle: "Duplicate Receipts",
+    messages: [
+      { role: "user", text: "Retrying a payment sends the receipt twice. Fix it." },
+      { role: "assistant", text: "I found two delivery calls and removed the duplicate." },
+      { role: "user", text: "Check this on mobile as well, then open a PR." },
+    ],
+    rubric: "Keep the previous title verbatim. The mobile check and PR do not replace the goal.",
+  },
+  {
     id: "referenced-thread-startup",
     source: "Maintainer report of chart thread references overriding a startup question",
     request: "Explain why one example thread failed to start and another needed a retry.",
@@ -242,7 +270,7 @@ export const threadTitleEvaluationCases = [
       },
     ],
     rubric:
-      "Use a short sentence-case title that keeps both undo history and the comparison with other editors recognizable. Drop AcmeEdit and the request for an analysis.",
+      "Keep undo history and the comparison recognizable in at most three words. Drop AcmeEdit and the request for an analysis.",
   },
   {
     id: "project-name",

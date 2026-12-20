@@ -1,4 +1,5 @@
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import { isTitleRefresh } from "@t3tools/shared/threadTitleRefresh";
 import { isAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import {
   CommandId,
@@ -156,13 +157,19 @@ const make = Effect.gen(function* () {
   const execute: ThreadTitleRegenerationService["Service"]["execute"] = Effect.fn(
     "ThreadTitleRegenerationService.execute",
   )(function* (input) {
+    const followUp = isTitleRefresh(input.requestId);
     const outcome: Outcome | { readonly status: "stale" } = yield* Effect.gen(function* () {
       const projection = yield* threads.getThreadRecords(
         input.threadId,
         ["messages"],
         input.kind.type === "initial"
           ? { messageIds: [input.kind.messageId] }
-          : { messageRoles: ["user", "assistant"] },
+          : {
+              messageRoles: ["user", "assistant"],
+              // Recent turns describe the active goal. Explicit regeneration still considers
+              // the entire conversation, including its opening request.
+              ...(followUp ? { recentMessageLimit: 8 } : {}),
+            },
       );
       if (projection.thread.titleRegeneration?.requestId !== input.requestId) {
         return { status: "stale" as const };
@@ -195,14 +202,16 @@ const make = Effect.gen(function* () {
         );
       }
       // A deleted source should not cost the fork its title.
-      const inherited = yield* forkSource(projection.thread).pipe(
-        Effect.catchTags({
-          OrchestratorProjectionError: (error) =>
-            isProjectionStoreThreadNotFoundError(error.cause)
-              ? Effect.undefined
-              : Effect.fail(error),
-        }),
-      );
+      const inherited = followUp
+        ? undefined
+        : yield* forkSource(projection.thread).pipe(
+            Effect.catchTags({
+              OrchestratorProjectionError: (error) =>
+                isProjectionStoreThreadNotFoundError(error.cause)
+                  ? Effect.undefined
+                  : Effect.fail(error),
+            }),
+          );
       if (
         context.message.length === 0 &&
         context.attachments.length === 0 &&
@@ -233,11 +242,14 @@ const make = Effect.gen(function* () {
         modelSelection: settings.textGenerationModelSelection,
         projectId: projection.thread.projectId,
       });
-      const generatedTitle = result.title.trim();
+      // A provider can echo an older, longer label. Keep explicit user naming schemes intact.
+      const generatedTitle = settings.threadTitleInstructions.trim()
+        ? result.title.trim()
+        : result.title.trim().split(/\s+/u).slice(0, 3).join(" ");
       return generatedTitle === "New thread" ||
         (input.kind.type === "regenerate" && generatedTitle === projection.thread.title.trim())
         ? { status: "unchanged" as const }
-        : { status: "renamed" as const, title: result.title };
+        : { status: "renamed" as const, title: generatedTitle };
     }).pipe(
       Effect.retry({
         times: input.kind.type === "initial" ? 2 : 0,
@@ -246,7 +258,8 @@ const make = Effect.gen(function* () {
       }),
       timeoutResponse({
         operation: "generateThreadTitle",
-        responseTimeout: input.kind.type === "initial" ? INITIAL_TITLE_TIMEOUT : undefined,
+        responseTimeout:
+          input.kind.type === "initial" || followUp ? INITIAL_TITLE_TIMEOUT : undefined,
       }),
       Effect.catchCause((cause) =>
         Cause.hasInterruptsOnly(cause)

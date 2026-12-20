@@ -36,6 +36,12 @@ import {
 } from "@t3tools/contracts";
 import { derivePendingBackgroundWork } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
+import {
+  canRefreshTitle,
+  shouldRefreshTitle,
+  titleRefreshDelayMs,
+  titleRefreshId,
+} from "@t3tools/shared/threadTitleRefresh";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as Context from "effect/Context";
@@ -413,6 +419,42 @@ const resendAfterSocketLoss = Effect.fn("EnvironmentCommands.resendAfterSocketLo
 });
 export { resendAfterSocketLoss };
 
+// Original T3 hosts can regenerate titles but don't schedule it themselves. Only the sending
+// client requests it, on the same connection. Opening a sidebar or reconnecting does no work.
+const pendingTitles = new WeakMap<RpcSession, Map<ThreadId, CommandId>>();
+const refreshRemoteTitle = Effect.fn("EnvironmentCommands.refreshRemoteTitle")(function* (
+  threadId: ThreadId,
+  commandId: CommandId,
+) {
+  const session = yield* currentSession();
+  const { capabilities } = (yield* session.initialConfig).environment;
+  if (capabilities.threadTitleFollowUps || !capabilities.threadTitleRegeneration) return;
+  const pending = pendingTitles.get(session) ?? new Map<ThreadId, CommandId>();
+  pendingTitles.set(session, pending);
+  pending.set(threadId, commandId);
+  try {
+    yield* Effect.sleep(titleRefreshDelayMs);
+    if (pending.get(threadId) !== commandId) return;
+    const { thread } = yield* requestInSession(
+      session,
+      ORCHESTRATION_V2_WS_METHODS.getThreadProjection,
+      {
+        threadId,
+        fields: [],
+      },
+    );
+    if (pending.get(threadId) !== commandId || !canRefreshTitle(thread)) return;
+    yield* requestInSession(session, ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
+      type: "thread.metadata.update",
+      threadId,
+      commandId: titleRefreshId(commandId),
+      regenerateTitle: true,
+    });
+  } finally {
+    if (pending.get(threadId) === commandId) pending.delete(threadId);
+  }
+});
+
 const dispatchMessage = Effect.fn("EnvironmentCommands.dispatchMessage")(function* (
   command: Extract<OrchestrationV2Command, { type: "message.dispatch" }>,
   resend: boolean,
@@ -433,7 +475,15 @@ const dispatchMessage = Effect.fn("EnvironmentCommands.dispatchMessage")(functio
         ),
     }),
   );
-  return yield* resend ? resendAfterSocketLoss(attempt, maxResends) : attempt;
+  const receipt = yield* resend ? resendAfterSocketLoss(attempt, maxResends) : attempt;
+  if (shouldRefreshTitle(command)) {
+    yield* refreshRemoteTitle(command.threadId, command.commandId).pipe(
+      Effect.timeout("15 seconds"),
+      Effect.ignore,
+      Effect.forkDetach,
+    );
+  }
+  return receipt;
 });
 
 const getProjection = (

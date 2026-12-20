@@ -123,6 +123,13 @@ import {
 } from "@t3tools/shared/composerContextReferences";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import {
+  canRefreshTitle,
+  shouldRefreshTitle,
+  titleRefreshDelayMs,
+  titleRefreshId,
+  isTitleRefresh,
+} from "@t3tools/shared/threadTitleRefresh";
+import {
   backgroundWorkHoldsCompletion,
   backgroundWorkNeedsUserAction,
   derivePendingBackgroundWork,
@@ -6436,7 +6443,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                       },
                     }),
                 titleRegeneration: null,
-                updatedAt: now,
+                updatedAt: isTitleRefresh(command.requestId) ? thread.updatedAt : now,
               }
             : thread;
         case "thread.runtime-mode.set":
@@ -8658,19 +8665,37 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       (yield* projectionStore.getMessageCount(command.threadId).pipe(mapDispatchError(command))) ===
         0 &&
       !hasTitleSetBeforeFirstMessage(projection.thread, command.titleSeed);
-    if (
+    const initialTitle =
       !isNativeMaintenanceCommand(command) &&
       (seedsUntitledThread ||
         (command.createdBy === "user" &&
           // A draft opened by `/compact` is titled after it, so only a chosen title stays here.
           projection.thread.titleRenamed !== true &&
-          (yield* onlyMaintenanceHistory)))
-    ) {
+          (yield* onlyMaintenanceHistory)));
+    let refreshTitle = false;
+    if (!initialTitle && shouldRefreshTitle(command) && projection.thread.titleRenamed !== true) {
+      refreshTitle = canRefreshTitle(projection.thread);
+      const pending = projection.thread.titleRegeneration;
+      if (!refreshTitle && pending) {
+        // A clarification can arrive before the first title does. Replace the seed request
+        // without interrupting a regeneration the user explicitly requested.
+        const request = Option.getOrUndefined(
+          yield* effectOutbox
+            .get(`effect:${pending.requestId}:thread-title.generate`)
+            .pipe(Effect.orElseSucceed(() => Option.none())),
+        )?.request;
+        refreshTitle = request?.type === "thread-title.generate" && request.kind.type === "initial";
+      }
+    }
+    if (initialTitle || refreshTitle) {
       const now = yield* DateTime.now;
+      const requestId = initialTitle ? command.commandId : titleRefreshId(command.commandId);
       const thread: OrchestrationV2AppThread = {
         ...projection.thread,
-        title: command.titleSeed ?? projection.thread.title,
-        titleRegeneration: { requestId: command.commandId, startedAt: now },
+        ...(initialTitle
+          ? { title: command.titleSeed ?? projection.thread.title }
+          : { titleRenamed: false }),
+        titleRegeneration: { requestId, startedAt: now },
         updatedAt: now,
       };
       const event = yield* emit(
@@ -8685,10 +8710,18 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       });
       yield* Ref.update(effects, (existing) => [
         ...existing,
-        pendingThreadTitleGenerationEffect(command.commandId, command.threadId, {
-          type: "initial",
-          messageId: command.messageId,
-        }),
+        initialTitle
+          ? pendingThreadTitleGenerationEffect(requestId, command.threadId, {
+              type: "initial",
+              messageId: command.messageId,
+            })
+          : {
+              // A burst of steers replaces the request ID before the worker calls the model.
+              ...pendingThreadTitleGenerationEffect(requestId, command.threadId, {
+                type: "regenerate",
+              }),
+              availableAt: DateTime.add(now, { milliseconds: titleRefreshDelayMs }),
+            },
       ]);
       projection = applyToProjection(projection, event);
     }

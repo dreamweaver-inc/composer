@@ -413,9 +413,9 @@ function titleStyleRules(hasInstructions: boolean): string {
   if (hasInstructions) {
     return "- Follow the user's title instructions at the end of this prompt. Where they conflict with these rules, including on length and format, they win.";
   }
-  return `- Write a natural, specific sidebar label in the user's language, in sentence case. Aim for 24 characters and 2-4 words.
-- Before shortening, identify what would make a similar title wrong. Keep that distinction: the affected platform rather than the working one, an exact code name, or both sides of a comparison. Use “vs” for a true comparison.
-- Omit the project even if spaced differently. Cut generic verbs, process words, and redundant modifiers first. Go longer to keep meaning. Never clip a word or use ellipses.`;
+  return `- Write a clear sidebar label in the user's language. Prefer two words. Three words maximum. Use title case in English and preserve product names.
+- Pair a concrete subject with the distinguishing feature, action or symptom. “Upload Retries”, “Missing Captions” and “Mobile Upload Crash” describe different tasks. Avoid vague labels like “Photo Improvements” or “Fix Issue”.
+- Name the goal the user would look for. Omit filler, progress, project names and generic verbs. Never clip a phrase or squeeze unrelated words together to meet the limit. Count the words before returning the title.`;
 }
 
 // Keep shared editorial rules in these two prompts in sync.
@@ -456,19 +456,20 @@ function regenerateThreadTitlePrompt(
   projectTitle: string | undefined,
   hasInstructions: boolean,
 ): string {
+  const previousFits = hasInstructions || previousTitle.trim().split(/\s+/u).length <= 3;
   return `Regenerate the title for an existing T3 Code thread so the user can recognize it weeks later.
-The previous title was ${JSON.stringify(previousTitle)}.
+${previousFits ? "The previous title was" : "Replace this overlong title with a shorter label of at most three words:"} ${JSON.stringify(previousTitle)}.
 Return JSON with keys title and needsRefinement. Set needsRefinement to false.
 
 Determine the title in this order:
-1. Read all USER messages first, from first to last, and find the durable subject they share. When the user explicitly switches to a new goal, the new goal is the subject. When the requests grew past the opening one into a broader body of work, such as many changes across one product, that broader work is the subject; the opening and latest requests are each only part of it. Weigh how many requests touch a topic, not how much text, assistant output, or linked context one request has.
+1. Read the USER messages in order. When the user switches tasks, name the new outcome. If many requests build a larger change across one product, identify the subject shared by those requests. Weigh how many requests touch a topic, not the length or position of any one message. Acknowledgments and requests to continue, verify or ship carry the existing goal forward.
 2. Use ASSISTANT messages to resolve vague links, unnamed code, and discovered product nouns. A USER ${JSON.stringify(VOICE_MESSAGE)} asked for what the ASSISTANT's reply to it shows; title that request, never the recording. Do not promote one assistant finding into the thread subject unless the user adopts it as a new goal.
-3. Compare that subject with the previous title. Preserve accurate scope words, especially when earlier content is truncated. Replace the previous title when it is generic, artifact-based, a completion update, or contradicted by the thread.
-4. Title the durable subject and desired outcome, not the current workflow state.
+3. ${previousFits ? "If the previous title clearly identifies that goal and fits the title rules, return it verbatim. Keep it through refinements, reviews and delivery. Rewrite a vague or misleading title, or one whose goal has changed." : "The previous title exceeds the word limit. Always rewrite it. Preserve the distinguishing subject in two or three words."}
+4. Title the user’s desired outcome. Avoid progress reports and transient workflow states.
 
 Editorial rules:
 ${titleStyleRules(hasInstructions)}
-- Preserve the umbrella subject when later messages focus on one finding, provider, platform, or implementation detail.
+- Preserve the overall goal when later messages focus on one finding, provider, platform, or implementation detail of that same goal.
 - When asked about thread behavior, never include the referenced titles' topics. "[Fix login] why didn't this thread start?" means "Thread startup failure". Use linked topics only for requests about that work.
 - A thread progressing through research, planning, implementation, review, CI, merge, and monitoring has usually not changed subjects.
 - Ignore deliverables and operations such as mocks, plans, HTML, branches, PRs, tests, CI, commits, merging, and monitoring unless they are the actual topic.
@@ -483,11 +484,11 @@ ${avoidRule(projectTitle, "PR numbers, quotes, labels, filler, and trailing punc
 - When a URL or attachment is the only source of the subject, use available tools to inspect it directly.
 - Local git history is not evidence of what a linked PR or issue is about. Never title the thread after branch names, commit messages, or merged commits found in the checkout.
 - If a linked PR or issue cannot be read, fall back to the user's stated action plus its number, such as "PR 8588 takeover". This is the one case where a PR or issue number belongs in the title.
-- Keep the previous title unchanged if it still covers the thread and follows the title rules. Otherwise preserve the accurate details while correcting the scope or style.
 
 Examples of the distinction:
 - A subagent-monitoring review that finds a Codex roster bug remains "Subagent monitoring risks," not "Codex roster bug."
-- A vague failing-test request later identified as a lazy thread-feed mismatch becomes "Lazy thread feed test," not "Mobile feed regressions."
+- A failing test later identified as a lazy thread-feed mismatch becomes "Thread Feed Test".
+- A redesigned site with changes to the gallery, bio, fonts and music section becomes "Site Redesign". The final music request is only one part of the work.
 - A QR-sharing overhaul that ends with CI and merge work remains about QR sharing, not the PR lifecycle.`;
 }
 
@@ -544,6 +545,10 @@ export function buildThreadTitlePrompt(input: ThreadTitlePromptInput) {
     const label =
       input.forkSource === undefined ? "Thread contents" : "Thread contents after the fork";
     prompt = `${regenerateThreadTitlePrompt(input.previousTitle, input.projectTitle, hasInstructions)}${forkSourceSection(input.forkSource)}\n\n${label}:\n${message}${threadTitlePromptSuffix(input)}`;
+  }
+  if (!hasInstructions) {
+    prompt +=
+      "\n\nFinal title constraint: prefer two words, never more than three. Rewrite any longer title, including an old title, as a complete short label.";
   }
   const outputSchema = Schema.Struct({
     title: Schema.String,

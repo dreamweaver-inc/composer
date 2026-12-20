@@ -84,6 +84,7 @@ const makeSupervisor = Effect.fn("TestEnvironmentCommands.makeSupervisor")(funct
   readonly projectionRequests?: ThreadId[];
   readonly projectionInputs?: OrchestrationV2GetThreadProjectionInput[];
   readonly advertiseThreadStop?: boolean;
+  readonly titleSupport?: "regenerate" | "automatic";
 }) {
   const client = {
     [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: (command: OrchestrationV2Command) =>
@@ -132,6 +133,8 @@ const makeSupervisor = Effect.fn("TestEnvironmentCommands.makeSupervisor")(funct
       environment: {
         capabilities: {
           repositoryIdentity: true,
+          threadTitleRegeneration: input.titleSupport !== undefined,
+          threadTitleFollowUps: input.titleSupport === "automatic",
           ...(input.advertiseThreadStop === true ? { threadStop: true } : {}),
         },
       },
@@ -299,6 +302,56 @@ describe("V2 environment commands", () => {
         },
       });
     }).pipe(Effect.provide(layerTestRandom)),
+  );
+
+  it.effect(
+    "requests one background title for a burst only on hosts without automatic titles",
+    () =>
+      Effect.gen(function* () {
+        for (const [titleSupport, titleRenamed, expected] of [
+          ["regenerate", false, 1],
+          ["regenerate", true, 0],
+          ["regenerate", undefined, 0],
+          ["automatic", false, 0],
+        ] as const) {
+          const commands: OrchestrationV2Command[] = [];
+          const projectionInputs: OrchestrationV2GetThreadProjectionInput[] = [];
+          const supervisor = yield* makeSupervisor({
+            commands,
+            projects: [],
+            titleSupport,
+            projectionInputs,
+            projection: { ...v2Projection, thread: { ...v2Projection.thread, titleRenamed } },
+          });
+          for (const [i, text] of ["Add photo export", "Keep the original names"].entries()) {
+            yield* startThreadTurn({
+              commandId: CommandId.make(`send-${i}`),
+              threadId: v2ThreadId,
+              message: {
+                messageId: MessageId.make(`message-${i}`),
+                role: "user",
+                text,
+                attachments: [],
+              },
+              runtimeMode: "full-access",
+              interactionMode: "default",
+            }).pipe(Effect.provideService(EnvironmentSupervisor.EnvironmentSupervisor, supervisor));
+          }
+          expect(commands).toHaveLength(2);
+          yield* TestClock.adjust("4 seconds");
+          expect(projectionInputs).toEqual(
+            titleSupport === "automatic" ? [] : [{ threadId: v2ThreadId, fields: [] }],
+          );
+          expect(commands).toHaveLength(2 + expected);
+          if (expected) {
+            expect(commands.at(-1)).toMatchObject({
+              type: "thread.metadata.update",
+              commandId: "command:follow-up-title:send-1",
+              regenerateTitle: true,
+            });
+          }
+        }
+      }).pipe(Effect.provide(layerTestRandom)),
   );
 
   it.effect("sends title seed and delivery intent without fetching the full projection", () =>

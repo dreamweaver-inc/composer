@@ -6394,6 +6394,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           // Broad role reads keep the original query to avoid per-ID lookup overhead.
           const loadedMessageIds =
             filter?.messageIds === undefined &&
+            filter?.recentMessageLimit === undefined &&
             filter?.messageRunIds === undefined &&
             (filter?.messageRoles === undefined ||
               (filter.messageRoles.includes("user") && filter.messageRoles.includes("assistant")))

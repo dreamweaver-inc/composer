@@ -132,6 +132,7 @@ function dispatchUserMessage(input: {
   readonly command: string;
   readonly threadId: ThreadId;
   readonly text: string;
+  readonly titleSeed?: string;
   readonly attachments?: ReadonlyArray<ChatAttachment>;
 }) {
   return Effect.gen(function* () {
@@ -142,6 +143,7 @@ function dispatchUserMessage(input: {
       threadId: input.threadId,
       messageId: MessageId.make(`${input.command}:message`),
       text: input.text,
+      ...(input.titleSeed ? { titleSeed: input.titleSeed } : {}),
       attachments: input.attachments ?? [],
       modelSelection,
       dispatchMode: { type: "defer_start" },
@@ -424,6 +426,104 @@ describe("ThreadTitleRegenerationService", () => {
         const renamed = yield* threads.getThreadProjection(threadId);
         assert.equal(renamed.thread.title, "Manual title");
         assert.isNotOk(renamed.thread.titleRegeneration);
+      }).pipe(Effect.provide(harness.layer));
+    }),
+  );
+
+  it.effect("uses a clarification that arrives before the initial title finishes", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness({
+        generateTitle: () => Effect.succeed({ title: "Payment Receipt Retries and Delivery" }),
+      });
+      yield* Effect.gen(function* () {
+        const threads = yield* ThreadManagement.ThreadManagementService;
+        const service = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
+        const threadId = yield* createThread({ command: "create", thread: "thread:early" });
+        yield* dispatchUserMessage({
+          command: "seed",
+          threadId,
+          text: "Check receipts",
+          titleSeed: "Seed title",
+        });
+        const read = () => threads.getThreadProjection(threadId).pipe(Effect.map((p) => p.thread));
+        const seed = (yield* read()).titleRegeneration!;
+        assert.equal(seed.requestId, "seed");
+        yield* dispatchUserMessage({
+          command: "detail",
+          threadId,
+          text: "Retry failed deliveries",
+        });
+        const pending = (yield* read()).titleRegeneration!;
+        assert.notEqual(pending.requestId, seed.requestId);
+        yield* service.execute({
+          threadId,
+          requestId: seed.requestId,
+          kind: { type: "initial", messageId: MessageId.make("seed:message") },
+        });
+        yield* service.execute({
+          threadId,
+          requestId: pending.requestId,
+          kind: { type: "regenerate" },
+        });
+        assert.lengthOf(harness.generateThreadTitle.mock.calls, 1);
+        assert.include(
+          harness.generateThreadTitle.mock.calls[0]?.[0]?.message,
+          "Retry failed deliveries",
+        );
+        assert.equal((yield* read()).title, "Payment Receipt Retries");
+      }).pipe(Effect.provide(harness.layer));
+    }),
+  );
+
+  it.effect("coalesces follow-ups and lets a manual rename win over pending title work", () =>
+    Effect.gen(function* () {
+      const harness = makeHarness();
+      yield* Effect.gen(function* () {
+        const threads = yield* ThreadManagement.ThreadManagementService;
+        const service = yield* ThreadTitleRegeneration.ThreadTitleRegenerationService;
+        const outbox = yield* EffectOutbox.EffectOutboxV2;
+        const threadId = yield* createThread({ command: "create", thread: "thread:live" });
+        const send = (command: string, text: string) =>
+          dispatchUserMessage({ command, threadId, text });
+        const read = () => threads.getThreadProjection(threadId).pipe(Effect.map((p) => p.thread));
+        const generate = (requestId: CommandId) =>
+          service.execute({ threadId, requestId, kind: { type: "regenerate" } });
+
+        yield* send("opening", "Find duplicate receipts");
+        assert.isNotOk((yield* read()).titleRegeneration);
+        yield* generate(yield* armRegeneration({ command: "explicit", threadId }));
+        yield* send("ack", "OK, thanks!");
+        assert.isNotOk((yield* read()).titleRegeneration);
+        yield* send("first", "Move on to receipt delivery failures");
+        const first = (yield* read()).titleRegeneration!;
+        yield* send("next", "Retry sending the receipt after a timeout");
+        const latest = (yield* read()).titleRegeneration!;
+        assert.notEqual(first.requestId, latest.requestId);
+        assert.equal((yield* read()).title, "Generated title");
+        const [effect] = yield* outbox.listByCommandId(latest.requestId);
+        assert.equal(effect?.request.type, "thread-title.generate");
+        assert.isAbove(Date.parse(effect!.availableAt), DateTime.toEpochMillis(latest.startedAt));
+        yield* generate(first.requestId);
+        assert.lengthOf(harness.generateThreadTitle.mock.calls, 1);
+        yield* generate(latest.requestId);
+        const request = harness.generateThreadTitle.mock.calls[1]?.[0];
+        assert.include(request?.message, "Retry sending");
+        assert.equal(request?.previousTitle, "Generated title");
+
+        yield* send("pending", "Make receipts printable");
+        const pending = (yield* read()).titleRegeneration!;
+        yield* threads.dispatch({
+          type: "thread.metadata.update",
+          commandId: CommandId.make("rename"),
+          threadId,
+          title: "My receipts",
+        });
+        yield* generate(pending.requestId);
+        yield* send("after", "Add a download link to the receipt");
+        const final = yield* read();
+        assert.equal(final.title, "My receipts");
+        assert.isNotOk(final.titleRegeneration);
+        assert.lengthOf(harness.generateThreadTitle.mock.calls, 2);
       }).pipe(Effect.provide(harness.layer));
     }),
   );

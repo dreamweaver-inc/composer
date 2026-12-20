@@ -3,6 +3,7 @@ import {
   backgroundWorkNeedsUserAction,
 } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { isThreadPullRequestDismissed, threadPullRequestsOf } from "../threadPullRequests.ts";
+import { isTitleRefresh } from "@t3tools/shared/threadTitleRefresh";
 import type {
   ThreadLinkedPullRequest,
   EnvironmentId,
@@ -444,8 +445,9 @@ export function presentThreadShell(
       ? {}
       : { lastVisitedAt: nullableIso(thread.lastVisitedAt) }),
     opens: thread.opens ?? null,
+    // Background refreshes leave the current title readable and editable.
     titleRegeneration:
-      thread.titleRegeneration == null
+      thread.titleRegeneration == null || isTitleRefresh(thread.titleRegeneration.requestId)
         ? null
         : {
             requestId: thread.titleRegeneration.requestId,
