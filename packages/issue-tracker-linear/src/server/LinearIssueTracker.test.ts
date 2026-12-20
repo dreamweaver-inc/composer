@@ -9,6 +9,7 @@ import * as IssueTrackerHost from "@t3tools/source-control-core/server/IssueTrac
 
 import * as LinearApi from "./LinearApi.ts";
 import * as LinearIssueTracker from "./LinearIssueTracker.ts";
+import { isLinearMediaUrl } from "../shared/issueUrl.ts";
 
 const user = (id: string, displayName: string) => ({
   id,
@@ -515,5 +516,78 @@ describe("LinearIssueTracker", () => {
         { stateId: "st_todo" },
       ]);
     }),
+  );
+
+  it("recognizes only HTTPS uploads.linear.app URLs as Linear media", () => {
+    expect(isLinearMediaUrl("https://uploads.linear.app/ws/img.png")).toBe(true);
+    expect(isLinearMediaUrl("http://uploads.linear.app/ws/img.png")).toBe(false);
+    expect(isLinearMediaUrl("https://example.com/img.png")).toBe(false);
+  });
+
+  it.effect(
+    "strips Linear authorization when fetchMedia follows a redirect to object storage",
+    () =>
+      Effect.gen(function* () {
+        const seen: Array<{
+          readonly url: string;
+          readonly authorization: string | undefined;
+          readonly acceptEncoding: string | undefined;
+        }> = [];
+        const http = Layer.succeed(
+          HttpClient.HttpClient,
+          HttpClient.make((request) =>
+            Effect.sync(() => {
+              seen.push({
+                url: request.url,
+                authorization: request.headers["authorization"],
+                acceptEncoding: request.headers["accept-encoding"],
+              });
+              if (request.url.startsWith("https://uploads.linear.app/")) {
+                return HttpClientResponse.fromWeb(
+                  request,
+                  new Response(null, {
+                    status: 302,
+                    headers: {
+                      location: "https://storage.googleapis.com/linear-bucket/img.png?sig=abc",
+                    },
+                  }),
+                );
+              }
+              return HttpClientResponse.fromWeb(
+                request,
+                new Response(new Uint8Array([1, 2, 3]), {
+                  status: 200,
+                  headers: { "content-type": "image/png" },
+                }),
+              );
+            }),
+          ),
+        );
+        const host = Layer.succeed(
+          IssueTrackerHost.IssueTrackerHost,
+          IssueTrackerHost.IssueTrackerHost.of({
+            credentials: { get: () => Effect.succeedSome({ token: "lin_api_secret", fields: {} }) },
+          }),
+        );
+        const layer = LinearApi.layer.pipe(Layer.provide(Layer.merge(http, host)));
+        const api = yield* LinearIssueTracker.make.pipe(Effect.provide(layer));
+        const response = yield* api.fetchMedia!({
+          url: "https://uploads.linear.app/ws/img.png",
+          headers: {},
+        });
+        expect(response?.status).toBe(200);
+        expect(seen).toEqual([
+          {
+            url: "https://uploads.linear.app/ws/img.png",
+            authorization: "lin_api_secret",
+            acceptEncoding: "identity",
+          },
+          {
+            url: "https://storage.googleapis.com/linear-bucket/img.png?sig=abc",
+            authorization: undefined,
+            acceptEncoding: "identity",
+          },
+        ]);
+      }),
   );
 });

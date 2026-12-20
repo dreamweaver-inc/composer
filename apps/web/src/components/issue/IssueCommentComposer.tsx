@@ -6,10 +6,23 @@ import {
   issueCommentDraftAtom,
 } from "@t3tools/client-runtime/state/issues";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, IssueCommentAudience, IssueRef } from "@t3tools/contracts";
+import {
+  ISSUE_UPLOAD_MEDIA_MAX_BYTES,
+  type EnvironmentId,
+  type IssueCommentAudience,
+  type IssueRef,
+  type IssueScopeRef,
+} from "@t3tools/contracts";
 import { useMessages, msg, useGT } from "gt-react";
-import { ArrowUpIcon, ChevronDownIcon } from "lucide-react";
-import { useContext, useRef } from "react";
+import { ArrowUpIcon, ChevronDownIcon, ImagePlusIcon } from "lucide-react";
+import {
+  useContext,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent as ReactClipboardEvent,
+  type DragEvent as ReactDragEvent,
+} from "react";
 import { flushSync } from "react-dom";
 
 import {
@@ -28,6 +41,14 @@ import { Button } from "../ui/button";
 import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "../ui/menu";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
+import {
+  defaultImageAlt,
+  extractImageFiles,
+  formatMarkdownImage,
+  isImageFile,
+  readFileAsBase64,
+  resolveImageMimeType,
+} from "./issueImageUpload";
 
 /** The thread composer's card, floating over the issue's timeline, with a comment as its message. */
 export function IssueCommentComposer({
@@ -36,6 +57,9 @@ export function IssueCommentComposer({
   issueUrl,
   blocked,
   audiences,
+  canUploadMedia = false,
+  mediaEnvironmentId,
+  mediaScopeRef,
 }: {
   environmentId: EnvironmentId;
   reference: IssueRef;
@@ -44,6 +68,9 @@ export function IssueCommentComposer({
   blocked: string | null;
   /** Each comment is an internal note unless the viewer picks a reply to the customer. */
   audiences: boolean;
+  canUploadMedia?: boolean;
+  mediaEnvironmentId?: EnvironmentId | undefined;
+  mediaScopeRef?: IssueScopeRef | undefined;
 }) {
   const m = useMessages();
   const gt = useGT();
@@ -51,9 +78,21 @@ export function IssueCommentComposer({
   const draftAtom = issueCommentDraftAtom(environmentId, issueUrl);
   const { audience, body, posting: submitting } = useAtomValue(draftAtom);
   const setBody = (body: string) => editIssueCommentDraft(registry, draftAtom, { body });
+  const resolvedMediaEnvId = mediaEnvironmentId ?? environmentId;
+  const resolvedMediaScopeRef: IssueScopeRef = mediaScopeRef ?? {
+    projectId: reference.projectId,
+    tracker: reference.tracker,
+    ...(reference.host === undefined ? {} : { host: reference.host }),
+    scope: reference.scope,
+  };
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const [fileDropActive, setFileDropActive] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const comment = useAtomCommand(issueEnvironment.comment, { reportFailure: false });
+  const uploadMedia = useAtomCommand(issueEnvironment.uploadMedia, { reportFailure: false });
   const locked = blocked !== null || submitting;
+  const uploading = uploadingCount > 0;
   const speech = useTextFieldSpeech({
     environmentId,
     projectId: reference.projectId,
@@ -64,8 +103,105 @@ export function IssueCommentComposer({
     disabled: locked,
   });
 
+  const uploadImages = async (files: ReadonlyArray<File>) => {
+    if (!canUploadMedia || locked || files.length === 0) return;
+    for (const file of files) {
+      if (!isImageFile(file)) continue;
+      if (file.size === 0 || file.size > ISSUE_UPLOAD_MEDIA_MAX_BYTES) {
+        toastManager.add({
+          type: "error",
+          title: m(msg("Image is too large")),
+          description: m(msg("Images must be at most 10 MB.")),
+        });
+        continue;
+      }
+      setUploadingCount((count) => count + 1);
+      let dataBase64: string;
+      try {
+        dataBase64 = await readFileAsBase64(file);
+      } catch {
+        setUploadingCount((count) => Math.max(0, count - 1));
+        toastManager.add({
+          type: "error",
+          title: m(msg("Could not read image file")),
+        });
+        continue;
+      }
+
+      const result = await uploadMedia({
+        environmentId: resolvedMediaEnvId,
+        input: {
+          projectId: resolvedMediaScopeRef.projectId,
+          tracker: resolvedMediaScopeRef.tracker,
+          ...(resolvedMediaScopeRef.host === undefined ? {} : { host: resolvedMediaScopeRef.host }),
+          scope: resolvedMediaScopeRef.scope,
+          fileName: file.name || "image.png",
+          mimeType: resolveImageMimeType(file),
+          dataBase64,
+        },
+      });
+      setUploadingCount((count) => Math.max(0, count - 1));
+
+      if (result._tag === "Failure") {
+        toastManager.add({
+          type: "error",
+          title: m(msg("Image upload failed")),
+          description: readableFailure(
+            squashAtomCommandFailure(result),
+            m(msg("The tracker refused the image upload.")),
+          ),
+        });
+        continue;
+      }
+
+      const snippet = formatMarkdownImage(defaultImageAlt(file.name), result.value.assetUrl);
+      const textarea = textareaRef.current;
+      const current = registry.get(draftAtom).body;
+      const start = textarea?.selectionStart ?? current.length;
+      const end = textarea?.selectionEnd ?? start;
+      const prefix = start > 0 && !current.slice(0, start).endsWith("\n") ? "\n" : "";
+      const suffix = end < current.length && !current.slice(end).startsWith("\n") ? "\n" : "";
+      setBody(`${current.slice(0, start)}${prefix}${snippet}${suffix}${current.slice(end)}`);
+    }
+  };
+
+  const handlePaste = (event: ReactClipboardEvent<HTMLTextAreaElement>) => {
+    if (!canUploadMedia || locked) return;
+    const files = extractImageFiles(event.clipboardData);
+    if (files.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void uploadImages(files);
+  };
+
+  const handleDragOver = (event: ReactDragEvent<HTMLFormElement>) => {
+    if (!canUploadMedia || locked || !event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = "copy";
+    setFileDropActive(true);
+  };
+
+  const handleDrop = (event: ReactDragEvent<HTMLFormElement>) => {
+    setFileDropActive(false);
+    if (!canUploadMedia || locked) return;
+    const files = extractImageFiles(event.dataTransfer);
+    if (files.length === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void uploadImages(files);
+  };
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (files.length > 0) {
+      void uploadImages(files);
+    }
+  };
+
   const submit = async (text: string) => {
-    if (blocked !== null) return;
+    if (locked || uploading) return;
     const pending = beginIssueCommentPost(registry, draftAtom, text);
     if (pending === null) return;
     const form = textareaRef.current?.form;
@@ -96,17 +232,29 @@ export function IssueCommentComposer({
   };
   const submitAfterDictation = () => speech.submitAfterDictation((text) => void submit(text));
   const submitDisabled =
-    speech.preparing || (body.trim().length === 0 && !speech.blocksSubmission) || locked;
+    speech.preparing ||
+    uploading ||
+    (body.trim().length === 0 && !speech.blocksSubmission) ||
+    locked;
 
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-3">
-      <ComposerSurface.Shell className="pointer-events-auto">
+      <ComposerSurface.Shell
+        className={cn("pointer-events-auto", fileDropActive && "ring-2 ring-ring/70")}
+      >
         <ComposerSurface.Host
           className={audiences && audience === "internal" ? "bg-warning-surface" : undefined}
         >
           <form
             tabIndex={-1}
             className="relative z-10 flex flex-col outline-none"
+            onDragOver={handleDragOver}
+            onDragLeave={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setFileDropActive(false);
+              }
+            }}
+            onDrop={handleDrop}
             onSubmit={(event) => {
               event.preventDefault();
               submitAfterDictation();
@@ -128,6 +276,7 @@ export function IssueCommentComposer({
                 // Lock while posting because success clears the draft.
                 disabled={locked}
                 readOnly={speech.freezesEditor}
+                onPaste={handlePaste}
                 onChange={(event) => setBody(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return;
@@ -176,6 +325,32 @@ export function IssueCommentComposer({
                     </MenuRadioGroup>
                   </MenuPopup>
                 </Menu>
+              ) : null}
+              {canUploadMedia ? (
+                <>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    onChange={handleFileInputChange}
+                  />
+                  <Button
+                    type="button"
+                    size="icon-xs"
+                    variant="ghost"
+                    disabled={locked}
+                    aria-label={uploading ? gt`Uploading image` : gt`Attach image`}
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {uploading ? (
+                      <Spinner size="sm" aria-hidden />
+                    ) : (
+                      <ImagePlusIcon aria-hidden className="size-3.5" />
+                    )}
+                  </Button>
+                </>
               ) : null}
               <TextFieldSpeechControls speech={speech} disabled={locked} />
               <button

@@ -3628,6 +3628,7 @@ const layerWsRpc = (
           [WS_METHODS.issuesUpdate]: (input) => issues.update(input),
           [WS_METHODS.issuesSetState]: (input) => issues.setState(input),
           [WS_METHODS.issuesReact]: (input) => issues.react(input),
+          [WS_METHODS.issuesUploadMedia]: (input) => issues.uploadMedia(input),
           [WS_METHODS.issueTrackersList]: () => issueTrackers.list,
           [WS_METHODS.issueTrackersConnect]: (input) => issueTrackers.connect(input),
           [WS_METHODS.issueTrackersBindProject]: (input) => issueTrackers.bindProject(input),
@@ -4725,6 +4726,7 @@ const layerWsRpc = (
                 input.resource._tag === "environment-theme-background" ||
                 input.resource._tag === "tool-output-image" ||
                 input.resource._tag === SOURCE_CONTROL_MEDIA_ASSET ||
+                input.resource._tag === "issue-tracker-media" ||
                 // A network path is served only from the thread's project, looked up below.
                 (input.resource._tag === "media-file" &&
                   path.isAbsolute(input.resource.path) &&

@@ -78,6 +78,7 @@ export type T3McpToolSummaryAction =
   | "create-issue"
   | "comment-issue"
   | "set-issue-state"
+  | "update-issue"
   | "link-issue"
   | "unlink-issue"
   | "list-thread-issues"
@@ -190,6 +191,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "comment-issue",
   ),
   set_issue_state: tool(["Change", "Changing", "Changed", "an issue's state"], "set-issue-state"),
+  update_issue: tool(["Update", "Updating", "Updated", "an issue"], "update-issue"),
   link_issue: tool(["Link", "Linking", "Linked", "an issue"], "link-issue"),
   unlink_issue: tool(["Unlink", "Unlinking", "Unlinked", "an issue"], "unlink-issue"),
   list_thread_issues: tool(["Check", "Checking", "Checked", "linked issues"], "list-thread-issues"),

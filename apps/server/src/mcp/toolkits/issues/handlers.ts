@@ -269,6 +269,19 @@ const make = Effect.gen(function* () {
         return identityOf(target);
       }),
     ),
+    update_issue: McpToolAccess.writesWithCapability((input) =>
+      Effect.gen(function* () {
+        const target = yield* resolveTarget(input);
+        yield* issues.update({
+          ...refOf(target),
+          ...(input.title === undefined ? {} : { title: input.title }),
+          ...(input.body === undefined ? {} : { body: input.body }),
+          ...(input.labels === undefined ? {} : { labels: input.labels }),
+          ...(input.assignees === undefined ? {} : { assignees: input.assignees }),
+        });
+        return identityOf(target);
+      }),
+    ),
     link_issue: writesThread((input) =>
       Effect.gen(function* () {
         const thread = yield* requireThread(input.threadId);

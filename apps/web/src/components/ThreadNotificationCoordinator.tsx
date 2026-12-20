@@ -29,6 +29,7 @@ import {
   hasDesktopNotifications,
   hasNotificationSound,
   playNotificationSound,
+  selectedSeatbeltChime,
   setNotificationBadge,
   threadNotificationTag,
   unlockNotificationAudio,
@@ -69,6 +70,18 @@ interface WatchedEnvironment {
   previous: Map<ThreadId, NotificationState>;
   reconnecting: boolean;
   readonly gate: ReturnType<typeof createThreadNotificationGate<ThreadId>>;
+}
+
+function threadSound(
+  settings: ClientSettings,
+  kind: ThreadNotificationKind,
+  status: ThreadListStatus,
+) {
+  if (kind === "input" && (status === "approval" || status === "input" || status === "action")) {
+    const chime = selectedSeatbeltChime(settings);
+    if (chime !== "off") return chime;
+  }
+  return hasNotificationSound(settings.notificationMode) ? kind : null;
 }
 
 /**
@@ -190,7 +203,8 @@ export function startThreadNotifications(
         .has(threadKey({ environmentId, threadId: thread.id }))
     )
       return;
-    const { notificationMode: mode, inAppNotificationsEnabled } = getClientSettings();
+    const settings = getClientSettings();
+    const { notificationMode: mode, inAppNotificationsEnabled } = settings;
     const active = activeThread();
     const title =
       kind === "completion"
@@ -204,9 +218,11 @@ export function startThreadNotifications(
               : status === "request"
                 ? m(msg("Guest request"))
                 : m(msg("Input needed"));
-    if (hasNotificationSound(mode)) {
-      void playNotificationSound(kind, () =>
-        hasNotificationSound(getClientSettings().notificationMode),
+    const sound = threadSound(settings, kind, status);
+    if (sound !== null) {
+      void playNotificationSound(
+        sound,
+        () => threadSound(getClientSettings(), kind, status) === sound,
       );
     }
     const threadRef = { environmentId, threadId: thread.id };
@@ -439,9 +455,12 @@ export function startThreadNotifications(
   };
 
   const syncEnvironments = () => {
-    const { notificationMode, inAppNotificationsEnabled } = getClientSettings();
-    const enabled = notificationMode !== "off" || inAppNotificationsEnabled;
-    if (!enabled) closeToasts(() => true);
+    const settings = getClientSettings();
+    const enabled =
+      settings.notificationMode !== "off" ||
+      settings.inAppNotificationsEnabled ||
+      selectedSeatbeltChime(settings) !== "off";
+    if (!settings.inAppNotificationsEnabled) closeToasts(() => true);
     const environmentIds = enabled ? registry.get(environmentSummaries.environmentIdsAtom) : [];
     const activeIds = new Set(environmentIds);
     for (const [environmentId, entry] of watched) {
@@ -466,38 +485,42 @@ export function startThreadNotifications(
     if (count !== pending.size) setNotificationBadge(pending.size);
   };
 
-  // Listeners that only exist for some notification modes, rebuilt when the mode changes.
+  let listeningForAudio = false;
+  const unlockAudio = () =>
+    void unlockNotificationAudio(selectedSeatbeltChime(getClientSettings()));
+  const setAudioEnabled = (enabled: boolean) => {
+    if (enabled === listeningForAudio) return;
+    listeningForAudio = enabled;
+    if (enabled) {
+      // Electron's default autoplay policy needs no gesture, unlike browsers.
+      if (window.desktopBridge) unlockAudio();
+      document.addEventListener("pointerdown", unlockAudio);
+      document.addEventListener("keydown", unlockAudio);
+    } else {
+      document.removeEventListener("pointerdown", unlockAudio);
+      document.removeEventListener("keydown", unlockAudio);
+    }
+  };
+
   let appliedMode: ClientSettings["notificationMode"] | null = null;
-  let stopModeListeners = () => {};
+  let stopModeListeners: (() => void) | undefined;
   const applyMode = () => {
-    const nextMode = getClientSettings().notificationMode;
+    const settings = getClientSettings();
+    const nextMode = settings.notificationMode;
+    setAudioEnabled(hasNotificationSound(nextMode) || selectedSeatbeltChime(settings) !== "off");
     if (nextMode === appliedMode) return;
     appliedMode = nextMode;
-    stopModeListeners();
+    stopModeListeners?.();
+    stopModeListeners = undefined;
     clearPending();
-    const stops: Array<() => void> = [];
     if (hasDesktopNotifications(nextMode)) {
       const unsubscribeBadgeClear = window.desktopBridge?.onNotificationBadgeClear(clearPending);
       window.addEventListener("focus", clearPending);
-      stops.push(() => {
+      stopModeListeners = () => {
         unsubscribeBadgeClear?.();
         window.removeEventListener("focus", clearPending);
-        clearPending();
-      });
+      };
     }
-    if (hasNotificationSound(nextMode)) {
-      // Electron's default autoplay policy needs no gesture, unlike browsers.
-      if (window.desktopBridge) unlockNotificationAudio();
-      document.addEventListener("pointerdown", unlockNotificationAudio);
-      document.addEventListener("keydown", unlockNotificationAudio);
-      stops.push(() => {
-        document.removeEventListener("pointerdown", unlockNotificationAudio);
-        document.removeEventListener("keydown", unlockNotificationAudio);
-      });
-    }
-    stopModeListeners = () => {
-      for (const stop of stops) stop();
-    };
   };
 
   const syncProjectScope = () => {
@@ -557,7 +580,9 @@ export function startThreadNotifications(
     unsubscribeRoute();
     for (const entry of watched.values()) entry.unsubscribe();
     watched.clear();
-    stopModeListeners();
+    setAudioEnabled(false);
+    stopModeListeners?.();
+    clearPending();
     closeToasts(() => true);
   };
 }

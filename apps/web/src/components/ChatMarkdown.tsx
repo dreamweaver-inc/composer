@@ -298,6 +298,16 @@ interface ChatMarkdownProps {
   sourceControlMedia?: boolean | undefined;
   /** The change request's repository, when it can differ from the checkout at `cwd`. */
   sourceControlMediaRepository?: string | undefined;
+  /** Loads private issue tracker media (e.g. `uploads.linear.app`) through the server proxy. */
+  issueTrackerMedia?:
+    | {
+        readonly environmentId?: EnvironmentId | undefined;
+        readonly projectId: import("@t3tools/contracts").ProjectId;
+        readonly tracker: import("@t3tools/contracts").IssueTrackerKind;
+        readonly host?: string | undefined;
+        readonly scope: string;
+      }
+    | undefined;
   headingLevelOffset?: number | undefined;
 }
 
@@ -770,6 +780,7 @@ function useChatMarkdownState(
     headingLevelOffset = 0,
     sourceControlMedia = false,
     sourceControlMediaRepository,
+    issueTrackerMedia,
   }: ChatMarkdownProps,
   streamingBlocks: MarkdownStreamBlocks | null | undefined,
 ) {
@@ -1380,6 +1391,7 @@ function useChatMarkdownState(
     fileLinkChip,
     sourceControlMedia,
     sourceControlMediaRepository,
+    issueTrackerMedia,
     renderContextReference,
     headingLevelOffset,
     homeDirectory,
@@ -2018,6 +2030,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
       sourceControlMedia,
       sourceControlMediaRepository,
       homeDirectory,
+      issueTrackerMedia,
       imageBaseDir,
       mediaSizes,
       threadRef,
@@ -2099,6 +2112,50 @@ const CHAT_MARKDOWN_COMPONENTS = {
         ? null
         : (sourceControlClients.mediaUrl(resolveProtocolRelativeMediaUrl(directUri))?.fetchUrl ??
           null);
+    const issueTrackerMediaEnvId = issueTrackerMedia?.environmentId ?? environmentId;
+    if (
+      issueTrackerMedia !== undefined &&
+      issueTrackerMediaEnvId !== null &&
+      directUri !== null &&
+      issueTrackerMedia.tracker === "linear"
+    ) {
+      const resolvedLinearUri = resolveProtocolRelativeMediaUrl(directUri);
+      let isLinearUpload = false;
+      try {
+        const parsed = new URL(resolvedLinearUri);
+        isLinearUpload =
+          parsed.protocol === "https:" && parsed.hostname.toLowerCase() === "uploads.linear.app";
+      } catch {
+        isLinearUpload = false;
+      }
+      if (isLinearUpload) {
+        return (
+          <ChatMarkdownAssetImage
+            environmentId={issueTrackerMediaEnvId}
+            resource={{
+              _tag: "issue-tracker-media",
+              projectId: issueTrackerMedia.projectId,
+              tracker: issueTrackerMedia.tracker,
+              ...(issueTrackerMedia.host === undefined ? {} : { host: issueTrackerMedia.host }),
+              scope: issueTrackerMedia.scope,
+              url: resolvedLinearUri,
+            }}
+            alt={altText}
+            kind={kind}
+            copyMarkdown={copyMarkdown}
+            standalone={standalone}
+            className={className}
+            style={authoredSizeStyle}
+            imageProps={imageProps}
+            srcFragment={markdownImageSourceFragment(classifiedSrc)}
+            originalUrl={resolvedLinearUri}
+            framed={false}
+            fallbackSrc={resolvedLinearUri}
+            onImageExpand={imageExpand}
+          />
+        );
+      }
+    }
     if (
       sourceControlMedia &&
       cwd !== undefined &&

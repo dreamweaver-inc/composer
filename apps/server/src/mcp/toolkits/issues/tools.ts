@@ -348,6 +348,26 @@ const SetIssueStateTool = Tool.make("set_issue_state", {
   .annotate(Tool.Idempotent, true)
   .annotate(Tool.OpenWorld, true);
 
+const UpdateIssueTool = Tool.make("update_issue", {
+  description:
+    "Edit an issue's title, markdown description body, labels, or assignees. Omit fields to leave them unchanged.",
+  parameters: Schema.Struct({
+    ...IssueTargetInput.fields,
+    title: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxLength(1024))),
+    body: Schema.optional(Schema.String.check(Schema.isMaxLength(65_536))),
+    labels: Schema.optional(Schema.Array(TrimmedNonEmptyString).check(Schema.isMaxLength(50))),
+    assignees: Schema.optional(Schema.Array(TrimmedNonEmptyString).check(Schema.isMaxLength(25))),
+  }),
+  success: IssueWriteResult,
+  failure: IssueToolError,
+  dependencies,
+})
+  .annotate(Tool.Title, "Update issue")
+  .annotate(Tool.Readonly, false)
+  .annotate(Tool.Destructive, false)
+  .annotate(Tool.Idempotent, true)
+  .annotate(Tool.OpenWorld, true);
+
 const LinkIssueTool = Tool.make("link_issue", {
   description:
     "Link an issue to a thread so T3 Code shows it beside the thread. Link every issue you work on or file.",
@@ -394,6 +414,7 @@ export const IssuesToolkit = Toolkit.make(
   CreateIssueTool,
   CommentOnIssueTool,
   SetIssueStateTool,
+  UpdateIssueTool,
   LinkIssueTool,
   UnlinkIssueTool,
   ListThreadIssuesTool,

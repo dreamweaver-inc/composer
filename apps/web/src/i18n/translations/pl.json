@@ -1411,6 +1411,26 @@
       }
     ]
   ],
+  "54932d4c28fdc233": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " issue"],
+        "other": ["Updated ", ["count"], " issues"]
+      }
+    ]
+  ],
+  "099af824337a6eed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " issue"],
+        "other": ["Tried to update ", ["count"], " issues"]
+      }
+    ]
+  ],
   "20f346f2c784002c": [
     [
       "count",
@@ -9300,7 +9320,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesty", "mr": "merge requesty", "other": "pull requesty" }
+            {
+              "cr": "change requesty",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
           ]
         ],
         "many": [
@@ -9309,7 +9333,11 @@
           [
             "term",
             "select",
-            { "cr": "change requestów", "mr": "merge requestów", "other": "pull requestów" }
+            {
+              "cr": "change requestów",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
           ]
         ],
         "one": [
@@ -9318,7 +9346,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -9327,7 +9359,11 @@
           [
             "term",
             "select",
-            { "cr": "change requesta", "mr": "merge requesta", "other": "pull requesta" }
+            {
+              "cr": "change requesta",
+              "mr": "merge requesta",
+              "other": "pull requesta"
+            }
           ]
         ]
       }
@@ -13867,14 +13903,42 @@
   "c82c2e3732669c2f": "Załączone pliki mogą łącznie mieć do 10 MB na wiadomość.",
   "b8fa79bd3694a4d5": "Tego pliku nie można załączyć. Obrazy muszą być w formacie PNG, JPEG, GIF lub WebP.",
   "4ac4425e9c5460e8": "Nie udało się wczytać tego elementu.",
+  "e0087e5b47e19dbf": "Image is too large",
+  "8bf4b272f2bad2d4": "Images must be at most 10 MB.",
+  "0e8cb26ab4e71039": "Could not read image file",
+  "8b692058485bdb78": "Image upload failed",
+  "f6f2e4fd04eb0be6": "The tracker refused the image upload.",
   "bbb158c9f8808458": "Nie udało się opublikować komentarza",
   "c0a2d58ea50122a3": "Tracker go odrzucił.",
   "687d9e0b04e5d23e": "Dodaj komentarz",
   "c28af7f82321f337": "Zostaw komentarz",
   "39e1686dc3a77742": "Notatka wewnętrzna",
   "bd9638c8c6126488": "Odpowiedz klientowi",
+  "3857e0c2a7823b02": "Uploading image",
+  "7cb314abcbd08fe4": "Attach image",
   "6a66deb361123960": "Publikowanie komentarza",
   "75a44bdd14d5f8f2": "Komentarz",
+  "03446cbea91ca450": "The tracker refused the description update.",
+  "cd672d83a8cf67d9": "Could not save description",
+  "f7b753a3a4286a99": "Add description… Type / for commands",
+  "5c71760552564704": "No description provided.",
+  "5339ba60011cc1f8": "Issue description",
+  "2371dc6e85675166": "Save failed",
+  "360ead52d7163dcc": "Add image",
+  "fba1adc379f22ba5": "Switch to rich editor",
+  "0ee3dec6646e89a6": "Switch to raw Markdown",
+  "07515dc14662c705": "Raw Markdown description",
+  "0f640c9721954bc1": "Write Markdown…",
+  "809aa864adfaef8a": "Insert block",
+  "64bc34e354672efe": "Drag to reorder block",
+  "1e850b13fa5eae43": "Zapisane",
+  "f1c2b5efcc7cc7e7": "Niezapisane zmiany",
+  "58c9024be4791706": "Image",
+  "5ac63f41e7c2003f": "Rich",
+  "8b91914f78c56c40": "Markdown",
+  "d72c30caca92c0a5": "This description changed remotely while you were editing.",
+  "69af4f4ac1c72aa2": "Reload remote",
+  "96bc365df6a3a917": "Keep mine",
   "ccb1bd8c7385aa66": "Wczytywanie zgłoszenia",
   "30eb15110eddb5cc": ["Otwórz w ", ["provider"]],
   "97881b6cf193fcf7": [
@@ -13936,6 +14000,10 @@
   "54420465784bb1bd": "Wczytaj starsze komentarze",
   "a315f1af55e1949b": "Nie udało się wczytać komentarzy.",
   "9d82ebf35bfb4043": "Nic się tutaj jeszcze nie stało.",
+  "b2a12c2b34602456": ["Obraz niedostępny · ", ["name"]],
+  "efe833e6f67afbf4": "Uploading…",
+  "e15e07282e1b6ba6": "Open image in browser",
+  "f1044302960decc6": "Remove image",
   "72676bb6ee0259c2": "Stan",
   "b41dac24853bef0c": "Udział",
   "5bcb1854d06fdb27": [["hidden"], " ukrytych"],
@@ -13963,6 +14031,51 @@
   "309a68dc21af399d": "Każdy",
   "4dc86e84bb5ece63": "Nie udało się odczytać osób",
   "4103b6b8e0ff3f46": "Istnieje więcej osób niż wymieniono tutaj.",
+  "a46ab2fdb16986a5": "Plain paragraph",
+  "c6dfc7682f7a6d11": "Heading 1",
+  "514710074a1bf324": "Large section heading",
+  "bd3606c17d676304": "Heading 2",
+  "ba3cfc337b531be2": "Medium section heading",
+  "97bbb24f90cb2a09": "Heading 3",
+  "b829aa5a8800e1d5": "Small section heading",
+  "db49881381b6b23f": "Checklist",
+  "5e5bc0bc13c6c59b": "Interactive to-do list",
+  "ddca30cbd8fd6ce8": "Bulleted list",
+  "4ad179f1ff75168a": "Simple bullet list",
+  "80420869800efa4f": "Numbered list",
+  "acaf0931f4d7475d": "Ordered list",
+  "b5e22bb307f1cc2d": "Code block",
+  "a9e99cd537846475": "Syntax-highlighted snippet",
+  "08d3a1bd16f4c921": "Cytuj",
+  "5ecf5ac4801e5e5b": "Callout or blockquote",
+  "0de1725e6e5341ad": "Tabela",
+  "cdb889e29d153f18": "Insert a 3×3 markdown table",
+  "2b50f1ed3be7fcfa": "Divider",
+  "5cbe2c0769a9da58": "Horizontal rule",
+  "a2abf7c762846f68": "Image",
+  "24283474ddcebd14": "Upload and embed an image",
+  "0a376df6ee3df606": "No matching blocks",
+  "87730ebf8e4126ae": "Mention person",
+  "3d9dff14a11c4fdd": "Reference issue",
+  "c8b3f1804f03d3a6": "No matching people",
+  "6d1d1257c22978e4": "No matching issues",
+  "1f0a29b05b1ee22d": "Text formatting",
+  "34a14fa8cefc49a5": "Paste or type a URL…",
+  "2b3a6fa38b7152bc": "Link URL",
+  "3b27a6a490c52fa4": "Apply",
+  "b4ad44e0fd81b5b8": "Remove link",
+  "f04700434c174637": "Bold",
+  "e385758f0b6eff93": "Italic",
+  "59b13d75c8811014": "Strikethrough",
+  "2d43e9bf484c2066": "Inline code",
+  "83e7fe6401f0176f": "Powiąż",
+  "7ba88c8269fe9634": "Clear formatting",
+  "dadf78a4479b79ef": "Table controls",
+  "9437d0b223e3ab5e": "+ Row",
+  "36bbaf6d26b36fb4": "+ Col",
+  "9048c5204a13fd34": "Del row",
+  "8730646600b19a4a": "Del col",
+  "00c92148c1dabfc4": "Delete table",
   "85da5e5141fa2893": "Nie udało się odlinkować zgłoszenia",
   "8b025c5face1b204": "Nie udało się podlinkować zgłoszenia",
   "6d96e652810e6b8d": "Serwer go odrzucił.",
@@ -14773,7 +14886,17 @@
   "ec4bf0bce12d6b9c": "Podlinkowywanie...",
   "3e42814d5a07cf27": "Podlinkuj",
   "2fa87a620c5db1e0": "Podlinkuj pull requesta",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " chce scalić do ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " chce scalić do ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Nie udało się zapisać dostępu opiekuna",
   "0132728080519974": [
     "Nie udało się skopiować linku do ",
@@ -16626,7 +16749,14 @@
   "90084d8fffa782d8": "Powiązane przez Ciebie",
   "d7ed527e069220cf": "Utworzone z tego wątku",
   "8f6d43742110dd63": "Powiązane przez agenta",
-  "a3d03da7c8b9912e": ["powiązano", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "powiązano",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Znalezione w stacku",
   "edd5611a96a67013": "Odrzucone",
   "3d6039f3e56f6448": "Oczekiwanie na stan hosta",
@@ -17405,7 +17535,12 @@
     [
       "count",
       "plural",
-      { "few": "sekundy", "many": "sekund", "one": "sekunda", "other": "sekundy" }
+      {
+        "few": "sekundy",
+        "many": "sekund",
+        "one": "sekunda",
+        "other": "sekundy"
+      }
     ]
   ],
   "ec045fc4902f8611": "Interwał sprawdzania stanu dostawcy",
@@ -19340,6 +19475,19 @@
       "c": "Więcej informacji"
     }
   ],
+  "d4c4a17fb0e33c4d": "Cabin bell",
+  "26e3cced77715fd7": "Soft switch",
+  "32b057c90a7cca39": "Classic PA",
+  "d4c1457791f13440": "Low bronze",
+  "736fed6ec6f9d811": "Round tone",
+  "0fe037307a6f1434": "Vintage cabin",
+  "b33dbfe03bbeb1bc": "Deep velvet",
+  "d9d80bea31b1503e": "Bright bell",
+  "7440a5df6ad8dfa4": "Long glow",
+  "149c6667c6bd2c9e": "Clear signal",
+  "27f5253a6b74dfc9": "Play an airplane chime when an agent needs input or approval, even if thread notifications are off.",
+  "8c8c5b7035e3f531": "Preview seatbelt chime",
+  "8dafe7dbc8f7d386": "Seatbelt chime",
   "b98758fde5f1896b": "Alerty systemowe, gdy wątek się zakończy, zakończy się niepowodzeniem albo wymaga danych lub zatwierdzenia. Dotyczy tego urządzenia, gdy T3 Code jest otwarty.",
   "8f3543ce0f2efc8f": "Powiadomienia wymagają obsługiwanej przeglądarki przez HTTPS lub aplikacji pulpitowej. Sam dźwięk nadal jest dostępny.",
   "ef17f1556922239b": "Powiadomienia są niedostępne w tej przeglądarce. Sam dźwięk nadal jest dostępny.",
@@ -22842,6 +22990,7 @@
   "6481013eafb34fdb": "pull request bezczynność automatyczne dokończenie scal zamknij panel boczny",
   "f1c5283ef348ebb4": "wątek limit czasu aktywność panel boczny",
   "06fc34ffaa476b64": "powiadomienie dźwięk alert zakończenie wejście zatwierdzenie pulpit",
+  "759c6e4169cb5590": "airplane sound agent notification input approval alert",
   "e53926e46882fb86": "powiadomienie toast wyskakujące zakończenie wejście zatwierdzenie niepowodzenie",
   "5ac8ffe5a0115823": "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "znacznik czasu zegar ustawienia regionalne system przeglądarka system operacyjny 12 godzinny 24 godzinny",
@@ -25430,8 +25579,21 @@
   "a0a40e4f3b7652dd": [["label"], ": wpisy"],
   "6bfbb7478e35f0f6": "słownik",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" przez ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " przez ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Nie udało się wstawić instrukcji umiejętności. Wybierz kompletny, czytelny lokalny plik umiejętności.",
   "c626556267b04869": "Nie wysłano podyktowanej wiadomości. Zabezpiecz lub usuń klucze w pierwotnej wersji roboczej i wyślij ponownie.",
@@ -25455,11 +25617,21 @@
     " w ustawieniach Kontroli wersji."
   ],
   "a21254b9f28477f8": ["Konto ", ["label"], " dla ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Domyślne (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Domyślne (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Domyślne",
   "9074ac3bf0bf490a": [
     "Ten login nie jest już zalogowany, więc ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " używa konta domyślnego."
   ],
   "4e1b110c75783939": "Usuń nadpisanie",

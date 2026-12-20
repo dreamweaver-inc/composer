@@ -246,6 +246,8 @@ import {
   IssueTrackerConnectionList,
   IssueUnavailableError,
   IssueUpdateInput,
+  IssueUploadMediaInput,
+  IssueUploadMediaResult,
   ThreadIssueKey,
 } from "./issue.ts";
 import {
@@ -782,6 +784,7 @@ export const WS_METHODS = {
   issuesUpdate: "issues.update",
   issuesSetState: "issues.setState",
   issuesReact: "issues.react",
+  issuesUploadMedia: "issues.uploadMedia",
   issuesLinkedThreads: "issues.linkedThreads",
   issueTrackersList: "issueTrackers.list",
   issueTrackersConnect: "issueTrackers.connect",
@@ -1687,6 +1690,12 @@ const WsIssuesSetStateRpc = Rpc.make(WS_METHODS.issuesSetState, {
 const WsIssuesReactRpc = Rpc.make(WS_METHODS.issuesReact, {
   payload: IssueReactionInput,
   success: Schema.Void,
+  error: IssueRpcError,
+});
+
+const WsIssuesUploadMediaRpc = Rpc.make(WS_METHODS.issuesUploadMedia, {
+  payload: IssueUploadMediaInput,
+  success: IssueUploadMediaResult,
   error: IssueRpcError,
 });
 
@@ -2783,6 +2792,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsIssuesUpdateRpc,
   WsIssuesSetStateRpc,
   WsIssuesReactRpc,
+  WsIssuesUploadMediaRpc,
   WsIssueTrackersListRpc,
   WsIssueTrackersConnectRpc,
   WsIssueTrackersBindProjectRpc,

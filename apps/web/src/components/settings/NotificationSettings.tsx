@@ -1,17 +1,94 @@
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";
-import { useGT, useMessages } from "gt-react";
+import { SeatbeltChime } from "@t3tools/contracts/settings";
+import * as Schema from "effect/Schema";
+import { type Msg, msg, useGT, useMessages } from "gt-react";
+import { Volume2Icon } from "lucide-react";
 import { useState } from "react";
 
 import {
+  DEFAULT_SEATBELT_SOUND,
   hasDesktopNotifications,
   hasNotificationSound,
   NOTIFICATION_MODE_LABELS,
+  playNotificationSound,
+  selectedSeatbeltChime,
   unlockNotificationAudio,
 } from "../../threadNotifications";
+import { Button } from "../ui/button";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
+
+const isSeatbeltChime = Schema.is(SeatbeltChime);
+const chimeLabels = {
+  off: NOTIFICATION_MODE_LABELS.off,
+  "cabin-bell": msg("Cabin bell"),
+  "soft-switch": msg("Soft switch"),
+  "classic-pa": msg("Classic PA"),
+  "low-bronze": msg("Low bronze"),
+  "round-tone": msg("Round tone"),
+  "vintage-cabin": msg("Vintage cabin"),
+  "deep-velvet": msg("Deep velvet"),
+  "bright-bell": msg("Bright bell"),
+  "long-glow": msg("Long glow"),
+  "clear-signal": msg("Clear signal"),
+} satisfies Record<SeatbeltChime, string | Msg>;
+
+export function SeatbeltChimeSettings() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const m = useMessages();
+  const chime = useScopedSettings(selectedSeatbeltChime);
+  const updateSettings = useUpdateScopedSettings();
+  const label = (value: SeatbeltChime) =>
+    value === "off"
+      ? m(chimeLabels.off)
+      : `${String(SeatbeltChime.literals.indexOf(value)).padStart(2, "0")} · ${m(chimeLabels[value])}`;
+
+  return (
+    <SettingsRow
+      {...searchableSetting("seatbelt-chime")}
+      description={gt`Play an airplane chime when an agent needs input or approval, even if thread notifications are off.`}
+      control={
+        <div className="flex w-full items-center gap-2">
+          <Button
+            size="icon-sm"
+            variant="ghost-muted"
+            aria-label={gt`Preview seatbelt chime`}
+            title={gt`Preview seatbelt chime`}
+            onClick={async () => {
+              const sound = chime === "off" ? DEFAULT_SEATBELT_SOUND : chime;
+              await unlockNotificationAudio(sound);
+              await playNotificationSound(sound, () => true);
+            }}
+          >
+            <Volume2Icon />
+          </Button>
+          <Select
+            value={chime}
+            onValueChange={(value) => {
+              if (!isSeatbeltChime(value)) return;
+              if (value !== "off") void unlockNotificationAudio(value);
+              updateSettings({ seatbeltChime: value });
+            }}
+          >
+            <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Seatbelt chime`}>
+              <SelectValue>{label(chime)}</SelectValue>
+            </SelectTrigger>
+            <SelectPopup align="end" alignItemWithTrigger={false}>
+              {SeatbeltChime.literals.map((value) => (
+                <SelectItem key={value} hideIndicator value={value}>
+                  {label(value)}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
+      }
+    />
+  );
+}
 
 export function NotificationSettings() {
   const searchableSetting = useSearchableSetting();
@@ -42,7 +119,7 @@ export function NotificationSettings() {
             )
               return;
             setPermissionMessage(null);
-            if (hasNotificationSound(value)) unlockNotificationAudio();
+            if (hasNotificationSound(value)) void unlockNotificationAudio();
             if (hasDesktopNotifications(value)) {
               if (typeof Notification === "undefined" || !window.isSecureContext) {
                 setPermissionMessage(

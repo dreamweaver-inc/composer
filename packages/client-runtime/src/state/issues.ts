@@ -527,6 +527,12 @@ export function createIssueEnvironmentAtoms<R, E>(
       concurrency: serialPerEnvironment,
       onSuccess: refreshDetail,
     }),
+    uploadMedia: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:issues:upload-media",
+      tag: WS_METHODS.issuesUploadMedia,
+      scheduler: commandScheduler,
+      concurrency: serialPerEnvironment,
+    }),
   };
 }
 

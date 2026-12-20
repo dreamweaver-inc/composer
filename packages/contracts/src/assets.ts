@@ -1,6 +1,13 @@
 import * as Schema from "effect/Schema";
 
-import { NonNegativeInt, ThreadId, TrimmedNonEmptyString, TurnItemId } from "./baseSchemas.ts";
+import {
+  NonNegativeInt,
+  ProjectId,
+  ThreadId,
+  TrimmedNonEmptyString,
+  TurnItemId,
+} from "./baseSchemas.ts";
+import { IssueTrackerKind } from "./issue.ts";
 import {
   PROVIDER_SEND_TURN_MAX_DIRECT_FILE_BYTES,
   PROVIDER_SEND_TURN_MAX_FILE_BYTES,
@@ -18,6 +25,7 @@ const ASSET_PATH_MAX_LENGTH = 4096;
  * it first, and servers and clients of different releases must keep understanding each other.
  */
 export const SOURCE_CONTROL_MEDIA_ASSET = "github-media" as const;
+export const ISSUE_TRACKER_MEDIA_ASSET = "issue-tracker-media" as const;
 
 export const NativeAppIconReference = Schema.Union([
   ToolActivityNativeAppReference,
@@ -77,6 +85,13 @@ export const AssetResource = Schema.Union([
     cwd: TrimmedNonEmptyString.check(Schema.isMaxLength(ASSET_PATH_MAX_LENGTH)),
     url: TrimmedNonEmptyString.check(Schema.isMaxLength(2048)),
     repository: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(512))),
+  }),
+  Schema.TaggedStruct(ISSUE_TRACKER_MEDIA_ASSET, {
+    projectId: ProjectId,
+    tracker: IssueTrackerKind,
+    host: Schema.optionalKey(TrimmedNonEmptyString.check(Schema.isMaxLength(255))),
+    scope: TrimmedNonEmptyString.check(Schema.isMaxLength(255)),
+    url: TrimmedNonEmptyString.check(Schema.isMaxLength(2048)),
   }),
 ]);
 export type AssetResource = typeof AssetResource.Type;
@@ -341,6 +356,15 @@ export class AssetSourceControlMediaUrlValidationError extends Schema.TaggedErro
   }
 }
 
+export class AssetIssueTrackerMediaUrlValidationError extends Schema.TaggedError<AssetIssueTrackerMediaUrlValidationError>()(
+  "AssetIssueTrackerMediaUrlValidationError",
+  {},
+) {
+  override get message(): string {
+    return "Only media hosted by the issue tracker can be fetched with its credential.";
+  }
+}
+
 export const AssetAccessError = Schema.Union([
   AssetWorkspaceContextNotFoundError,
   AssetWorkspaceContextResolutionError,
@@ -355,6 +379,7 @@ export const AssetAccessError = Schema.Union([
   AssetProjectFaviconInspectionError,
   AssetProjectFaviconNotFoundError,
   AssetSourceControlMediaUrlValidationError,
+  AssetIssueTrackerMediaUrlValidationError,
   AssetSigningKeyLoadError,
 ]);
 export type AssetAccessError = typeof AssetAccessError.Type;

@@ -3,7 +3,12 @@ import { EnvironmentId, type ServerConfig } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
-import { AVAILABLE_CONNECTION_STATE, PrimaryConnectionTarget } from "../connection/model.ts";
+import {
+  AVAILABLE_CONNECTION_STATE,
+  PrimaryConnectionTarget,
+  RelayConnectionTarget,
+} from "../connection/model.ts";
+import { entryWithRoutes, mergeLearnedRoutes } from "../connection/routes.ts";
 import {
   createEnvironmentPresentationAtoms,
   createEnvironmentSummaryAtoms,
@@ -56,6 +61,50 @@ function harness() {
 }
 
 describe("environment summary subscriptions", () => {
+  it("shows a renamed T3 Connect host in the sidebar and settings without changing its saved target", () => {
+    const h = harness();
+    const saved = new RelayConnectionTarget({ environmentId: FIRST, label: "Old host" });
+    const relay = { target: saved, enabled: true, profile: Option.none() };
+    const base = config();
+    const descriptor = (environmentId: EnvironmentId, label: string) => ({
+      ...base,
+      environment: { ...base.environment, environmentId, label },
+    });
+    const show = (entry: ConnectionCatalogEntry) =>
+      h.registry.set(h.catalog, { isReady: true, entries: new Map([[FIRST, entry]]) });
+    show(relay);
+    h.registry.set(h.configs(FIRST), null);
+    const stop = h.registry.subscribe(h.identitiesAtom, () => {});
+    try {
+      const sidebar = () => h.registry.get(h.identitiesAtom)[0]?.label;
+      expect(sidebar()).toBe("Old host");
+      h.registry.set(h.configs(FIRST), descriptor(SECOND, "Different server"));
+      expect(sidebar()).toBe("Old host");
+      h.registry.set(h.configs(FIRST), descriptor(FIRST, "New host"));
+      expect(sidebar()).toBe("New host");
+      expect(h.registry.get(h.full.presentationsAtom).get(FIRST)?.entry.target.label).toBe(
+        "New host",
+      );
+      expect(h.registry.get(h.environmentsAtom)[0]?.environmentLabel).toBe("New host");
+      const routes = mergeLearnedRoutes({
+        entry: relay,
+        activeRoute: relay,
+        reported: [{ kind: "lan", httpBaseUrl: "http://192.168.1.10:3773/" }],
+        allowInsecure: true,
+      });
+      show(entryWithRoutes(relay, routes!));
+      expect(sidebar()).toBe("New host");
+      h.registry.set(h.configs(FIRST), descriptor(FIRST, "Renamed again"));
+      expect(sidebar()).toBe("Renamed again");
+      expect(saved.label).toBe("Old host");
+      show(entry(FIRST, "Local alias"));
+      expect(sidebar()).toBe("Local alias");
+    } finally {
+      stop();
+      h.registry.dispose();
+    }
+  });
+
   it("tracks loaded configs across environments, config loss and removal", () => {
     const h = harness();
     const stop = h.registry.subscribe(h.pullRequestsSupportedAtom, () => {});

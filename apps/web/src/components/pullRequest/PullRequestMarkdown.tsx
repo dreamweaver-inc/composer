@@ -8,6 +8,7 @@ import {
   SOURCE_CONTROL_MEDIA_ASSET,
   type AssetResource,
   type EnvironmentId,
+  type IssueScopeRef,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { createContext, useContext, useState, type ReactNode } from "react";
@@ -101,6 +102,7 @@ function PullRequestBodySegmentView({
   environmentId,
   threadRef,
   lineBreaks,
+  issueTrackerMedia,
   onTaskListChange,
 }: {
   segment: PullRequestBodySegment;
@@ -108,6 +110,9 @@ function PullRequestBodySegmentView({
   environmentId: EnvironmentId;
   threadRef: ScopedThreadRef | undefined;
   lineBreaks: boolean;
+  issueTrackerMedia?:
+    | (IssueScopeRef & { readonly environmentId?: EnvironmentId | undefined })
+    | undefined;
   onTaskListChange: ((input: { markerOffset: number; checked: boolean }) => void) | undefined;
 }) {
   const gt = useGT();
@@ -138,6 +143,7 @@ function PullRequestBodySegmentView({
                     environmentId={environmentId}
                     threadRef={threadRef}
                     lineBreaks={lineBreaks}
+                    issueTrackerMedia={issueTrackerMedia}
                     onTaskListChange={onTaskListChange}
                   />
                 ))}
@@ -170,6 +176,7 @@ function PullRequestBodySegmentView({
         lineBreaks={lineBreaks}
         sourceControlMedia
         sourceControlMediaRepository={repository}
+        issueTrackerMedia={issueTrackerMedia}
         onTaskListChange={
           onTaskListChange && segment.kind === "markdown"
             ? ({ markerOffset, checked }) =>
@@ -268,6 +275,7 @@ export function PullRequestMarkdown({
   threadRef,
   lineBreaks,
   className,
+  issueTrackerMedia,
   onTaskListChange,
 }: {
   text: string;
@@ -276,6 +284,9 @@ export function PullRequestMarkdown({
   threadRef?: ScopedThreadRef | null;
   lineBreaks?: boolean;
   className?: string;
+  issueTrackerMedia?:
+    | (IssueScopeRef & { readonly environmentId?: EnvironmentId | undefined })
+    | undefined;
   /** `markerOffset` is into `text`. Checkboxes stay read-only without it. */
   onTaskListChange?: ((input: { markerOffset: number; checked: boolean }) => void) | undefined;
 }) {
@@ -298,6 +309,7 @@ export function PullRequestMarkdown({
           environmentId={environmentId}
           threadRef={resolvedThreadRef}
           lineBreaks={lineBreaks ?? context?.lineBreaks ?? false}
+          issueTrackerMedia={issueTrackerMedia}
           onTaskListChange={onTaskListChange}
         />
       ))}

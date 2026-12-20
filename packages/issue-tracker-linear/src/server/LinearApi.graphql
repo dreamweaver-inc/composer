@@ -289,6 +289,20 @@ mutation T3ReactionDelete($id: String!) {
   }
 }
 
+mutation T3FileUpload($contentType: String!, $filename: String!, $size: Int!) {
+  fileUpload(contentType: $contentType, filename: $filename, size: $size) {
+    success
+    uploadFile {
+      assetUrl
+      uploadUrl
+      headers {
+        key
+        value
+      }
+    }
+  }
+}
+
 query T3IssueReactions($id: String!) {
   issue(id: $id) {
     reactions {

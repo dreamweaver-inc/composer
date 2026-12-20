@@ -244,6 +244,8 @@ export const IssueCapabilities = Schema.Struct({
   search: Schema.Boolean,
   /** Some issues keep internal notes apart from customer replies; see `commentAudiences`. */
   internalComments: Schema.optional(Schema.Boolean),
+  /** The tracker accepts file/image uploads for issue descriptions and comments. */
+  uploadMedia: Schema.optional(Schema.Boolean),
 });
 export type IssueCapabilities = typeof IssueCapabilities.Type;
 
@@ -447,6 +449,24 @@ export const IssueReactionInput = Schema.Struct({
   reacted: Schema.Boolean,
 });
 export type IssueReactionInput = typeof IssueReactionInput.Type;
+
+export const ISSUE_UPLOAD_MEDIA_MAX_BYTES = 10 * 1024 * 1024;
+// Base64 expands 3 bytes into 4 chars plus small padding overhead.
+const ISSUE_UPLOAD_MEDIA_MAX_BASE64_LENGTH = Math.ceil((ISSUE_UPLOAD_MEDIA_MAX_BYTES * 4) / 3) + 16;
+
+export const IssueUploadMediaInput = Schema.Struct({
+  ...IssueScopeRef.fields,
+  fileName: TrimmedNonEmptyString.check(Schema.isMaxLength(255)),
+  mimeType: TrimmedNonEmptyString.check(Schema.isMaxLength(100)),
+  dataBase64: TrimmedNonEmptyString.check(Schema.isMaxLength(ISSUE_UPLOAD_MEDIA_MAX_BASE64_LENGTH)),
+});
+export type IssueUploadMediaInput = typeof IssueUploadMediaInput.Type;
+
+export const IssueUploadMediaResult = Schema.Struct({
+  assetUrl: TrimmedNonEmptyString,
+  fileName: TrimmedNonEmptyString,
+});
+export type IssueUploadMediaResult = typeof IssueUploadMediaResult.Type;
 
 /**
  * One starting point a scope offers for a new issue. Only the body-shaped kind travels here:

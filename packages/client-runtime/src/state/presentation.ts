@@ -10,7 +10,12 @@ import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import type { ConnectionCatalogEntry } from "../connection/catalog.ts";
-import { AVAILABLE_CONNECTION_STATE, type SupervisorConnectionState } from "../connection/model.ts";
+import {
+  AVAILABLE_CONNECTION_STATE,
+  BearerConnectionTarget,
+  RelayConnectionTarget,
+  type SupervisorConnectionState,
+} from "../connection/model.ts";
 import {
   connectionCatalogDisplayUrl,
   presentConnectionState,
@@ -20,7 +25,7 @@ import {
   type EnvironmentServerConfig,
 } from "../connection/presentation.ts";
 import { type EnvironmentCatalogState, enabledEnvironmentIds } from "./connections.ts";
-import { hasRelayRoute } from "../connection/routes.ts";
+import { hasRelayRoute, isLearned } from "../connection/routes.ts";
 
 function mapsEqual<K, V>(left: ReadonlyMap<K, V>, right: ReadonlyMap<K, V>): boolean {
   if (left.size !== right.size) {
@@ -116,9 +121,36 @@ export function createEnvironmentPresentationAtoms<E>(input: {
   ) => Atom.Atom<AsyncResult.AsyncResult<SupervisorConnectionState, E>>;
   readonly serverConfigValueAtom: (environmentId: EnvironmentId) => Atom.Atom<ServerConfig | null>;
 }) {
+  const displayEntryAtom = Atom.family((environmentId: EnvironmentId) => {
+    const saved = Atom.map(input.catalogValueAtom, (catalog) => catalog.entries.get(environmentId));
+    const reportedLabel = Atom.map(input.serverConfigValueAtom(environmentId), (config) =>
+      config?.environment.environmentId === environmentId ? config.environment.label : null,
+    );
+    return Atom.make((get) => {
+      const entry = get(saved);
+      if (!entry) return entry;
+      // T3 Connect copies the host name at pairing. Direct and SSH labels can be user-chosen.
+      const { target } = entry;
+      if (
+        target._tag !== "RelayConnectionTarget" &&
+        !(target._tag === "BearerConnectionTarget" && isLearned(entry) && hasRelayRoute(entry))
+      ) {
+        return entry;
+      }
+      const label = get(reportedLabel);
+      if (!label || target.label === label) return entry;
+      return {
+        ...entry,
+        target:
+          target._tag === "RelayConnectionTarget"
+            ? new RelayConnectionTarget({ ...target, label })
+            : new BearerConnectionTarget({ ...target, label }),
+      };
+    });
+  });
   const presentationAtom = Atom.family((environmentId: EnvironmentId) =>
     Atom.make((get) => {
-      const entry = get(input.catalogValueAtom).entries.get(environmentId);
+      const entry = get(displayEntryAtom(environmentId));
       if (entry === undefined) {
         return null;
       }
@@ -323,7 +355,7 @@ export function createEnvironmentSummaryAtoms(input: {
     const next = orderedCatalogEntries(get(input.catalogValueAtom).entries).map(
       ([environmentId, entry]) => ({
         environmentId,
-        label: entry.target.label,
+        label: get(input.presentationAtom(environmentId))?.entry.target.label ?? entry.target.label,
       }),
     );
     const previous = Option.getOrNull(

@@ -49,6 +49,7 @@ import { useFormattingLocale } from "~/i18n/I18nProvider";
 
 import { issueEnvironment, refreshIssueLists } from "~/state/issues";
 import { useProjects } from "~/state/entities";
+import { localEnvironmentIdAtom } from "~/state/primaryEnvironment";
 import { useEnvironmentQuery } from "~/state/query";
 import { useDebouncedValue } from "~/state/queries";
 import { useOpenLink } from "~/browser/useOpenLink";
@@ -70,11 +71,7 @@ import { PullRequestCandidatePicker } from "../pullRequest/PullRequestCandidateP
 import { PullRequestCommentBody } from "../pullRequest/PullRequestCommentBody";
 import { PullRequestDetailTitleRow } from "../pullRequest/PullRequestDetailLayout";
 import { PullRequestEditButton } from "../pullRequest/PullRequestEditButton";
-import {
-  PullRequestMarkdown,
-  PullRequestMarkdownPanelContext,
-} from "../pullRequest/PullRequestMarkdown";
-import { PullRequestMarkdownEditor } from "../pullRequest/PullRequestMarkdownEditor";
+import { PullRequestMarkdownPanelContext } from "../pullRequest/PullRequestMarkdown";
 import { readableFailure } from "../pullRequest/pullRequestDetail.logic";
 import { pullRequestLabelColor } from "../pullRequest/pullRequestList.logic";
 import {
@@ -84,6 +81,7 @@ import {
   PullRequestStateGlyph,
 } from "../pullRequest/pullRequestPresentation";
 import { IssueCommentComposer } from "./IssueCommentComposer";
+import { IssueDescriptionEditor } from "./IssueDescriptionEditor";
 import { IssueDetailGhost } from "./IssueDetailGhost";
 import { IssueThreadLinks } from "./IssueThreadLinks";
 import { WorkflowRunsAbout } from "../workflows/WorkflowRunsAbout";
@@ -473,17 +471,20 @@ export function IssueDetailPanel({
   const { comments, nextCursor, loadingOlder, canLoadOlder } = useAtomValue(pager.view);
   const detail = detailQuery.data;
   const canWrite = useAtomValue(issueEnvironment.comment.permissionAtom(environmentId));
+  const localEnvironmentId = useAtomValue(localEnvironmentIdAtom);
   const projects = useProjects();
-  const cwd =
-    projects.find((p) => p.environmentId === environmentId && p.id === reference.projectId)
-      ?.workspaceRoot ?? "";
+  const currentProject = projects.find(
+    (p) => p.environmentId === environmentId && p.id === reference.projectId,
+  );
+  const cwd = currentProject?.workspaceRoot ?? "";
 
   const loadComments = useAtomCommand(issueEnvironment.comments, { reportFailure: false });
   const update = useAtomCommand(issueEnvironment.update, { reportFailure: false });
   const setState = useAtomCommand(issueEnvironment.setState, { reportFailure: false });
   const openLink = useOpenLink(threadRef);
-  const [editing, setEditing] = useState<"title" | "body" | null>(null);
+  const [editing, setEditing] = useState<"title" | null>(null);
   const [titleDraft, setTitleDraft] = useState("");
+  const [rawDescriptionMode, setRawDescriptionMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const [changingState, setChangingState] = useState(false);
   const listPanelRef = useContext(PullRequestMarkdownPanelContext);
@@ -502,7 +503,6 @@ export function IssueDetailPanel({
   const restoringScroll = useRef(false);
   const editTitleButtonRef = useRef<HTMLButtonElement>(null);
   const titleFormRef = useRef<HTMLFormElement>(null);
-  const editDescriptionButtonRef = useRef<HTMLButtonElement>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- restores the issue scroller before paint, including when detail loads after a remount
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
@@ -563,6 +563,39 @@ export function IssueDetailPanel({
   const currentState = issueStatePresentation(detail.state);
 
   const host = reference.host === undefined ? {} : { host: reference.host };
+  // If a remote server doesn't advertise `uploadMedia` yet, route Linear media upload + proxy
+  // through the matching project on this computer's local T3 server when available.
+  const localFallbackProject =
+    detail.tracker === "linear" &&
+    detail.capabilities.uploadMedia !== true &&
+    localEnvironmentId !== null &&
+    localEnvironmentId !== environmentId
+      ? (() => {
+          const localProjects = projects.filter((p) => p.environmentId === localEnvironmentId);
+          const canonicalKey = currentProject?.repositoryIdentity?.canonicalKey;
+          return (
+            (canonicalKey
+              ? localProjects.find((p) => p.repositoryIdentity?.canonicalKey === canonicalKey)
+              : undefined) ??
+            (currentProject
+              ? localProjects.find((p) => p.title === currentProject.title)
+              : undefined) ??
+            localProjects[0]
+          );
+        })()
+      : undefined;
+  const mediaEnvironmentId =
+    localFallbackProject !== undefined && localEnvironmentId !== null
+      ? localEnvironmentId
+      : environmentId;
+  const mediaScopeRef = {
+    projectId: localFallbackProject?.id ?? reference.projectId,
+    tracker: reference.tracker,
+    ...host,
+    scope: reference.scope,
+  };
+  const canUploadMedia =
+    detail.capabilities.uploadMedia === true || localFallbackProject !== undefined;
   const openEventSource = (source: IssueEventReference) => {
     if (source.kind === "pull-request") {
       if (!onSelectPullRequest) return false;
@@ -595,18 +628,14 @@ export function IssueDetailPanel({
     }
   };
 
-  const cancelEditing = (target: "title" | "body") => {
+  const cancelEditing = () => {
     flushSync(() => setEditing(null));
-    if (target === "title") {
-      editTitleButtonRef.current?.focus({ preventScroll: true });
-      return;
-    }
-    editDescriptionButtonRef.current?.focus({ preventScroll: true });
+    editTitleButtonRef.current?.focus({ preventScroll: true });
   };
 
-  const save = async (patch: { title?: string; body?: string }) => {
+  const save = async (title: string) => {
     setSaving(true);
-    const result = await update({ environmentId, input: { ...reference, ...patch } });
+    const result = await update({ environmentId, input: { ...reference, title } });
     setSaving(false);
     if (result._tag === "Failure") {
       toastManager.add({
@@ -623,7 +652,7 @@ export function IssueDetailPanel({
     // The disabled input drops focus to body while saving; don't steal it if the user moved on.
     const active = document.activeElement;
     const focusHeld = active === document.body || titleFormRef.current?.contains(active) === true;
-    if (patch.title !== undefined && focusHeld) cancelEditing("title");
+    if (focusHeld) cancelEditing();
     else setEditing(null);
   };
 
@@ -775,8 +804,8 @@ export function IssueDetailPanel({
               onSubmit={(event) => {
                 event.preventDefault();
                 const next = titleDraft.trim();
-                if (next.length > 0 && next !== detail.title) void save({ title: next });
-                else cancelEditing("title");
+                if (next.length > 0 && next !== detail.title) void save(next);
+                else cancelEditing();
               }}
             >
               <Input
@@ -790,7 +819,7 @@ export function IssueDetailPanel({
                   if (event.key !== "Escape") return;
                   event.preventDefault();
                   event.stopPropagation();
-                  cancelEditing("title");
+                  cancelEditing();
                 }}
               />
               <Button type="submit" size="sm" disabled={saving}>
@@ -801,7 +830,7 @@ export function IssueDetailPanel({
                 size="sm"
                 variant="outline"
                 disabled={saving}
-                onClick={() => cancelEditing("title")}
+                onClick={() => cancelEditing()}
               >
                 <T>Cancel</T>
               </Button>
@@ -856,38 +885,20 @@ export function IssueDetailPanel({
           openKey={`${scrollKey}:description`}
           title={gt`Description`}
           keepMounted
-          actions={
-            canEdit && editing !== "body" ? (
-              <PullRequestEditButton
-                ref={editDescriptionButtonRef}
-                aria-label={gt`Edit description`}
-                onClick={() => setEditing("body")}
-              />
-            ) : null
-          }
         >
           <div className="flex flex-col gap-2">
-            {editing === "body" ? (
-              <PullRequestMarkdownEditor
-                value={detail.body}
-                cwd={cwd}
-                environmentId={environmentId}
-                threadRef={threadRef}
-                label={gt`Description`}
-                completionScope={null}
-                saving={saving}
-                allowEmpty
-                onSave={(next) => void save({ body: next })}
-                onCancel={() => cancelEditing("body")}
-              />
-            ) : (
-              <PullRequestMarkdown
-                text={detail.body.trim().length > 0 ? detail.body : gt`_No description provided._`}
-                cwd={cwd}
-                environmentId={environmentId}
-                threadRef={threadRef}
-              />
-            )}
+            <IssueDescriptionEditor
+              key={`${environmentId}:${detail.url}`}
+              environmentId={environmentId}
+              reference={reference}
+              mediaEnvironmentId={mediaEnvironmentId}
+              mediaScopeRef={mediaScopeRef}
+              body={detail.body}
+              editable={canEdit}
+              canUploadMedia={canUploadMedia}
+              rawMode={rawDescriptionMode}
+              onToggleRawMode={() => setRawDescriptionMode((prev) => !prev)}
+            />
             {detail.reactions !== undefined ? (
               <IssueReactionBar
                 reactions={detail.reactions}
@@ -1057,6 +1068,10 @@ export function IssueDetailPanel({
                     cwd={cwd}
                     environmentId={environmentId}
                     threadRef={threadRef}
+                    issueTrackerMedia={{
+                      environmentId: mediaEnvironmentId,
+                      ...mediaScopeRef,
+                    }}
                   />
                   {item.comment.reactions !== undefined ? (
                     <IssueReactionBar
@@ -1094,6 +1109,9 @@ export function IssueDetailPanel({
           issueUrl={detail.url}
           blocked={canComment ? null : (blocked ?? gt`You cannot comment here.`)}
           audiences={detail.commentAudiences === true}
+          canUploadMedia={canUploadMedia && canComment}
+          mediaEnvironmentId={mediaEnvironmentId}
+          mediaScopeRef={mediaScopeRef}
         />
       ) : null}
     </div>

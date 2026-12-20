@@ -26,7 +26,7 @@ import {
   type TrackerIssueSummary,
 } from "@t3tools/source-control-core/server/IssueTracker";
 
-import { LINEAR_HOST, parseLinearIssueUrl } from "../shared/issueUrl.ts";
+import { isLinearMediaUrl, LINEAR_HOST, parseLinearIssueUrl } from "../shared/issueUrl.ts";
 import * as LinearApi from "./LinearApi.ts";
 
 const DESCRIPTOR: StandaloneIssueTrackerDescriptor = {
@@ -57,6 +57,7 @@ const CAPABILITIES: IssueCapabilities = {
   linkedPullRequests: true,
   events: true,
   search: true,
+  uploadMedia: true,
 };
 
 /** Everything granted: Linear's API reports no per-issue permissions and refuses with a message. */
@@ -644,6 +645,20 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, LinearApi.Lin
             truncated: scope.truncated,
           })),
         ),
+
+      isMediaUrl: isLinearMediaUrl,
+
+      uploadMedia: Effect.fn("LinearIssueTracker.uploadMedia")(function* (input) {
+        const assetUrl = yield* linear.uploadFile({
+          fileName: input.fileName,
+          contentType: input.mimeType,
+          bytes: input.bytes,
+        });
+        return { assetUrl, fileName: input.fileName };
+      }),
+
+      fetchMedia: (input) =>
+        isLinearMediaUrl(input.url) ? linear.fetchMedia(input) : Effect.succeed(null),
     };
     return api;
   });

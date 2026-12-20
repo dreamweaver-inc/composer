@@ -29,7 +29,7 @@ class FakeAudioContext {
 
 async function loadUnlocked() {
   const notifications = await import("./threadNotifications");
-  notifications.unlockNotificationAudio();
+  await notifications.unlockNotificationAudio("round-tone");
   return notifications;
 }
 
@@ -49,13 +49,14 @@ afterEach(() => {
 });
 
 describe("playNotificationSound", () => {
-  it("preloads both sounds on unlock and reuses them for playback", async () => {
+  it("preloads the two thread sounds and only the selected chime on unlock", async () => {
     const { unlockNotificationAudio, playNotificationSound } = await loadUnlocked();
-    expect(fetch).toHaveBeenCalledTimes(2);
-    unlockNotificationAudio();
+    expect(fetch).toHaveBeenCalledTimes(3);
+    await unlockNotificationAudio();
     await playNotificationSound("completion", () => true);
     await playNotificationSound("input", () => true);
-    expect(fetch).toHaveBeenCalledTimes(2);
-    expect(audio.started).toBe(2);
+    await playNotificationSound("round-tone", () => true);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(audio.started).toBe(3);
   });
 });

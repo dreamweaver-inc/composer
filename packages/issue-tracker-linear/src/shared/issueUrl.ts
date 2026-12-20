@@ -2,6 +2,17 @@ import { IssueTrackerKind } from "@t3tools/contracts";
 
 export const LINEAR_KIND = IssueTrackerKind.make("linear");
 export const LINEAR_HOST = "linear.app";
+export const LINEAR_UPLOADS_HOST = "uploads.linear.app";
+
+/** True when `value` is an HTTPS URL hosted on Linear's credentialed asset storage. */
+export function isLinearMediaUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && url.hostname.toLowerCase() === LINEAR_UPLOADS_HOST;
+  } catch {
+    return false;
+  }
+}
 
 /** `https://linear.app/<workspace>/issue/<TEAM>-<n>[/<slug>]`, keeping the workspace. */
 export function parseLinearIssueUrl(url: URL) {

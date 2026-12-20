@@ -1241,6 +1241,26 @@
       }
     ]
   ],
+  "54932d4c28fdc233": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " issue"],
+        "other": ["Updated ", ["count"], " issues"]
+      }
+    ]
+  ],
+  "099af824337a6eed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " issue"],
+        "other": ["Tried to update ", ["count"], " issues"]
+      }
+    ]
+  ],
   "20f346f2c784002c": [
     [
       "count",
@@ -8340,7 +8360,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8349,7 +8373,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12714,14 +12742,42 @@
   "c82c2e3732669c2f": "Bifogade filer får vara högst 10 MB totalt per meddelande.",
   "b8fa79bd3694a4d5": "Den här filen kan inte bifogas. Bilder måste vara PNG, JPEG, GIF eller WebP.",
   "4ac4425e9c5460e8": "Kunde inte läsa in det här objektet.",
+  "e0087e5b47e19dbf": "Image is too large",
+  "8bf4b272f2bad2d4": "Images must be at most 10 MB.",
+  "0e8cb26ab4e71039": "Could not read image file",
+  "8b692058485bdb78": "Image upload failed",
+  "f6f2e4fd04eb0be6": "The tracker refused the image upload.",
   "bbb158c9f8808458": "Kommentaren kunde inte publiceras",
   "c0a2d58ea50122a3": "Ärendehanteraren nekade.",
   "687d9e0b04e5d23e": "Lägg till en kommentar",
   "c28af7f82321f337": "Lämna en kommentar",
   "39e1686dc3a77742": "Intern anteckning",
   "bd9638c8c6126488": "Svara kunden",
+  "3857e0c2a7823b02": "Uploading image",
+  "7cb314abcbd08fe4": "Attach image",
   "6a66deb361123960": "Publicerar kommentar",
   "75a44bdd14d5f8f2": "Kommentera",
+  "03446cbea91ca450": "The tracker refused the description update.",
+  "cd672d83a8cf67d9": "Could not save description",
+  "f7b753a3a4286a99": "Add description… Type / for commands",
+  "5c71760552564704": "No description provided.",
+  "5339ba60011cc1f8": "Issue description",
+  "2371dc6e85675166": "Save failed",
+  "360ead52d7163dcc": "Add image",
+  "fba1adc379f22ba5": "Switch to rich editor",
+  "0ee3dec6646e89a6": "Switch to raw Markdown",
+  "07515dc14662c705": "Raw Markdown description",
+  "0f640c9721954bc1": "Write Markdown…",
+  "809aa864adfaef8a": "Insert block",
+  "64bc34e354672efe": "Drag to reorder block",
+  "1e850b13fa5eae43": "Sparat",
+  "f1c2b5efcc7cc7e7": "Osparade ändringar",
+  "58c9024be4791706": "Image",
+  "5ac63f41e7c2003f": "Rich",
+  "8b91914f78c56c40": "Markdown",
+  "d72c30caca92c0a5": "This description changed remotely while you were editing.",
+  "69af4f4ac1c72aa2": "Reload remote",
+  "96bc365df6a3a917": "Keep mine",
   "ccb1bd8c7385aa66": "Läser in ärende",
   "30eb15110eddb5cc": ["Öppna på ", ["provider"]],
   "97881b6cf193fcf7": [
@@ -12783,6 +12839,10 @@
   "54420465784bb1bd": "Läs in äldre kommentarer",
   "a315f1af55e1949b": "Kommentarerna kunde inte läsas in.",
   "9d82ebf35bfb4043": "Inget har hänt här än.",
+  "b2a12c2b34602456": ["Bilden är inte tillgänglig · ", ["name"]],
+  "efe833e6f67afbf4": "Uploading…",
+  "e15e07282e1b6ba6": "Open image in browser",
+  "f1044302960decc6": "Remove image",
   "72676bb6ee0259c2": "Status",
   "b41dac24853bef0c": "Inblandning",
   "5bcb1854d06fdb27": [["hidden"], " dolda"],
@@ -12808,6 +12868,51 @@
   "309a68dc21af399d": "Vem som helst",
   "4dc86e84bb5ece63": "Personerna kunde inte läsas",
   "4103b6b8e0ff3f46": "Det finns fler personer än som listas här.",
+  "a46ab2fdb16986a5": "Plain paragraph",
+  "c6dfc7682f7a6d11": "Heading 1",
+  "514710074a1bf324": "Large section heading",
+  "bd3606c17d676304": "Heading 2",
+  "ba3cfc337b531be2": "Medium section heading",
+  "97bbb24f90cb2a09": "Heading 3",
+  "b829aa5a8800e1d5": "Small section heading",
+  "db49881381b6b23f": "Checklist",
+  "5e5bc0bc13c6c59b": "Interactive to-do list",
+  "ddca30cbd8fd6ce8": "Bulleted list",
+  "4ad179f1ff75168a": "Simple bullet list",
+  "80420869800efa4f": "Numbered list",
+  "acaf0931f4d7475d": "Ordered list",
+  "b5e22bb307f1cc2d": "Code block",
+  "a9e99cd537846475": "Syntax-highlighted snippet",
+  "08d3a1bd16f4c921": "Citera",
+  "5ecf5ac4801e5e5b": "Callout or blockquote",
+  "0de1725e6e5341ad": "Tabell",
+  "cdb889e29d153f18": "Insert a 3×3 markdown table",
+  "2b50f1ed3be7fcfa": "Divider",
+  "5cbe2c0769a9da58": "Horizontal rule",
+  "a2abf7c762846f68": "Image",
+  "24283474ddcebd14": "Upload and embed an image",
+  "0a376df6ee3df606": "No matching blocks",
+  "87730ebf8e4126ae": "Mention person",
+  "3d9dff14a11c4fdd": "Reference issue",
+  "c8b3f1804f03d3a6": "No matching people",
+  "6d1d1257c22978e4": "No matching issues",
+  "1f0a29b05b1ee22d": "Text formatting",
+  "34a14fa8cefc49a5": "Paste or type a URL…",
+  "2b3a6fa38b7152bc": "Link URL",
+  "3b27a6a490c52fa4": "Apply",
+  "b4ad44e0fd81b5b8": "Remove link",
+  "f04700434c174637": "Bold",
+  "e385758f0b6eff93": "Italic",
+  "59b13d75c8811014": "Strikethrough",
+  "2d43e9bf484c2066": "Inline code",
+  "83e7fe6401f0176f": "Länka",
+  "7ba88c8269fe9634": "Clear formatting",
+  "dadf78a4479b79ef": "Table controls",
+  "9437d0b223e3ab5e": "+ Row",
+  "36bbaf6d26b36fb4": "+ Col",
+  "9048c5204a13fd34": "Del row",
+  "8730646600b19a4a": "Del col",
+  "00c92148c1dabfc4": "Delete table",
   "85da5e5141fa2893": "Kunde inte ta bort länken till ärendet",
   "8b025c5face1b204": "Kunde inte länka ärendet",
   "6d96e652810e6b8d": "Servern nekade.",
@@ -13565,7 +13670,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15223,7 +15338,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15255,10 +15377,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15940,7 +16076,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -17766,6 +17911,19 @@
       "c": "Mer info"
     }
   ],
+  "d4c4a17fb0e33c4d": "Kabinklocka",
+  "26e3cced77715fd7": "Mjuk brytare",
+  "32b057c90a7cca39": "Klassiskt utrop",
+  "d4c1457791f13440": "Djup brons",
+  "736fed6ec6f9d811": "Rund ton",
+  "0fe037307a6f1434": "Retrokabin",
+  "b33dbfe03bbeb1bc": "Djup sammet",
+  "d9d80bea31b1503e": "Ljus klocka",
+  "7440a5df6ad8dfa4": "Lång efterklang",
+  "149c6667c6bd2c9e": "Tydlig signal",
+  "27f5253a6b74dfc9": "Spela upp flygplanets bältespling när en agent behöver svar eller godkännande, även om trådaviseringar är avstängda.",
+  "8c8c5b7035e3f531": "Lyssna på bältesplinget",
+  "8dafe7dbc8f7d386": "Bältespling",
   "b98758fde5f1896b": "Systemaviseringar när en tråd blir klar, misslyckas eller behöver indata eller godkännande. Gäller den här enheten medan T3 Code är öppen.",
   "8f3543ce0f2efc8f": "Aviseringar kräver en webbläsare som stöds via HTTPS, eller skrivbordsappen. Endast ljud är fortfarande tillgängligt.",
   "ef17f1556922239b": "Aviseringar är inte tillgängliga i den här webbläsaren. Endast ljud är fortfarande tillgängligt.",
@@ -21180,6 +21338,7 @@
   "6481013eafb34fdb": "pull request inaktivitet markera som klar automatiskt merge stäng sidofält",
   "f1c5283ef348ebb4": "tråd tidsgräns aktivitet sidofält",
   "06fc34ffaa476b64": "avisering ljud varning slutförd indata godkännande skrivbord",
+  "759c6e4169cb5590": "flygplan ljud agent avisering svar godkännande varning",
   "e53926e46882fb86": "avisering toast popup slutförd indata godkännande fel",
   "5ac8ffe5a0115823": "språk lokal översättning svenska swedish english engelska deutsch tyska español spanska français franska português portugisiska brasil brasiliansk kinesiska 中文 japanska 日本語 koreanska 한국어 ryska русский sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "tidsstämpel klocka språk system webbläsare os 12 timmar 24 timmar",
@@ -23560,8 +23719,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23585,11 +23757,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

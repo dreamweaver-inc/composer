@@ -1246,6 +1246,26 @@
       }
     ]
   ],
+  "54932d4c28fdc233": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " issue"],
+        "other": ["Updated ", ["count"], " issues"]
+      }
+    ]
+  ],
+  "099af824337a6eed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " issue"],
+        "other": ["Tried to update ", ["count"], " issues"]
+      }
+    ]
+  ],
   "20f346f2c784002c": [
     [
       "count",
@@ -8402,7 +8422,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitud de cambios",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8411,7 +8435,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitudes de cambios",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12760,14 +12788,42 @@
   "c82c2e3732669c2f": "Los archivos adjuntos pueden sumar hasta 10 MB por mensaje.",
   "b8fa79bd3694a4d5": "Este archivo no se puede adjuntar. Las imágenes deben ser PNG, JPEG, GIF o WebP.",
   "4ac4425e9c5460e8": "No se pudo cargar este elemento.",
+  "e0087e5b47e19dbf": "Image is too large",
+  "8bf4b272f2bad2d4": "Images must be at most 10 MB.",
+  "0e8cb26ab4e71039": "Could not read image file",
+  "8b692058485bdb78": "Image upload failed",
+  "f6f2e4fd04eb0be6": "The tracker refused the image upload.",
   "bbb158c9f8808458": "No se pudo publicar el comentario",
   "c0a2d58ea50122a3": "El gestor de issues lo rechazó.",
   "687d9e0b04e5d23e": "Añadir un comentario",
   "c28af7f82321f337": "Deja un comentario",
   "39e1686dc3a77742": "Nota interna",
   "bd9638c8c6126488": "Responder al cliente",
+  "3857e0c2a7823b02": "Uploading image",
+  "7cb314abcbd08fe4": "Attach image",
   "6a66deb361123960": "Publicando comentario",
   "75a44bdd14d5f8f2": "Comentar",
+  "03446cbea91ca450": "The tracker refused the description update.",
+  "cd672d83a8cf67d9": "Could not save description",
+  "f7b753a3a4286a99": "Add description… Type / for commands",
+  "5c71760552564704": "No description provided.",
+  "5339ba60011cc1f8": "Issue description",
+  "2371dc6e85675166": "Save failed",
+  "360ead52d7163dcc": "Add image",
+  "fba1adc379f22ba5": "Switch to rich editor",
+  "0ee3dec6646e89a6": "Switch to raw Markdown",
+  "07515dc14662c705": "Raw Markdown description",
+  "0f640c9721954bc1": "Write Markdown…",
+  "809aa864adfaef8a": "Insert block",
+  "64bc34e354672efe": "Drag to reorder block",
+  "1e850b13fa5eae43": "Guardado",
+  "f1c2b5efcc7cc7e7": "Cambios sin guardar",
+  "58c9024be4791706": "Image",
+  "5ac63f41e7c2003f": "Rich",
+  "8b91914f78c56c40": "Markdown",
+  "d72c30caca92c0a5": "This description changed remotely while you were editing.",
+  "69af4f4ac1c72aa2": "Reload remote",
+  "96bc365df6a3a917": "Keep mine",
   "ccb1bd8c7385aa66": "Cargando issue",
   "30eb15110eddb5cc": ["Abrir en ", ["provider"]],
   "97881b6cf193fcf7": [
@@ -12829,6 +12885,10 @@
   "54420465784bb1bd": "Cargar comentarios anteriores",
   "a315f1af55e1949b": "No se pudieron cargar los comentarios.",
   "9d82ebf35bfb4043": "Aquí no ha pasado nada todavía.",
+  "b2a12c2b34602456": ["Imagen no disponible · ", ["name"]],
+  "efe833e6f67afbf4": "Uploading…",
+  "e15e07282e1b6ba6": "Open image in browser",
+  "f1044302960decc6": "Remove image",
   "72676bb6ee0259c2": "Estado",
   "b41dac24853bef0c": "Participación",
   "5bcb1854d06fdb27": [["hidden"], " ocultos"],
@@ -12854,6 +12914,51 @@
   "309a68dc21af399d": "Cualquiera",
   "4dc86e84bb5ece63": "No se pudieron leer las personas",
   "4103b6b8e0ff3f46": "Hay más personas de las que se muestran aquí.",
+  "a46ab2fdb16986a5": "Plain paragraph",
+  "c6dfc7682f7a6d11": "Heading 1",
+  "514710074a1bf324": "Large section heading",
+  "bd3606c17d676304": "Heading 2",
+  "ba3cfc337b531be2": "Medium section heading",
+  "97bbb24f90cb2a09": "Heading 3",
+  "b829aa5a8800e1d5": "Small section heading",
+  "db49881381b6b23f": "Checklist",
+  "5e5bc0bc13c6c59b": "Interactive to-do list",
+  "ddca30cbd8fd6ce8": "Bulleted list",
+  "4ad179f1ff75168a": "Simple bullet list",
+  "80420869800efa4f": "Numbered list",
+  "acaf0931f4d7475d": "Ordered list",
+  "b5e22bb307f1cc2d": "Code block",
+  "a9e99cd537846475": "Syntax-highlighted snippet",
+  "08d3a1bd16f4c921": "Citar",
+  "5ecf5ac4801e5e5b": "Callout or blockquote",
+  "0de1725e6e5341ad": "Tabla",
+  "cdb889e29d153f18": "Insert a 3×3 markdown table",
+  "2b50f1ed3be7fcfa": "Divider",
+  "5cbe2c0769a9da58": "Horizontal rule",
+  "a2abf7c762846f68": "Image",
+  "24283474ddcebd14": "Upload and embed an image",
+  "0a376df6ee3df606": "No matching blocks",
+  "87730ebf8e4126ae": "Mention person",
+  "3d9dff14a11c4fdd": "Reference issue",
+  "c8b3f1804f03d3a6": "No matching people",
+  "6d1d1257c22978e4": "No matching issues",
+  "1f0a29b05b1ee22d": "Text formatting",
+  "34a14fa8cefc49a5": "Paste or type a URL…",
+  "2b3a6fa38b7152bc": "Link URL",
+  "3b27a6a490c52fa4": "Apply",
+  "b4ad44e0fd81b5b8": "Remove link",
+  "f04700434c174637": "Bold",
+  "e385758f0b6eff93": "Italic",
+  "59b13d75c8811014": "Strikethrough",
+  "2d43e9bf484c2066": "Inline code",
+  "83e7fe6401f0176f": "Vincular",
+  "7ba88c8269fe9634": "Clear formatting",
+  "dadf78a4479b79ef": "Table controls",
+  "9437d0b223e3ab5e": "+ Row",
+  "36bbaf6d26b36fb4": "+ Col",
+  "9048c5204a13fd34": "Del row",
+  "8730646600b19a4a": "Del col",
+  "00c92148c1dabfc4": "Delete table",
   "85da5e5141fa2893": "No se pudo desvincular la issue",
   "8b025c5face1b204": "No se pudo vincular la issue",
   "6d96e652810e6b8d": "El servidor lo rechazó.",
@@ -13629,7 +13734,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quiere fusionar en ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quiere fusionar en ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "No se pudo guardar el acceso de los mantenedores",
   "0132728080519974": [
     "No se pudo copiar el enlace de la ",
@@ -15286,7 +15401,14 @@
   "90084d8fffa782d8": "Vinculada por ti",
   "d7ed527e069220cf": "Creada desde este hilo",
   "8f6d43742110dd63": "Vinculada por el agente",
-  "a3d03da7c8b9912e": ["vinculada", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculada",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrada en la pila",
   "edd5611a96a67013": "Descartada",
   "3d6039f3e56f6448": "Esperando el estado del host",
@@ -15319,10 +15441,24 @@
   "5f029a6440de2840": "Elementos vinculados no disponibles",
   "f4c3f09d10b451b3": "El entorno del hilo no está disponible.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculada"], "other": [["count"], " vinculadas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculada"],
+        "other": [["count"], " vinculadas"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " abierta"], "other": [["count"], " abiertas"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " abierta"],
+        "other": [["count"], " abiertas"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Siguiendo: el agente se activa cuando terminan las comprobaciones, alguien comenta o la rama tiene conflictos",
   "15a560968264b0ed": "Abrir",
@@ -16015,7 +16151,16 @@
   "e05df18a60c4310e": "Política compartida",
   "1a242d5421628927": "Controla si el trabajo en segundo plano puede ejecutarse cuando vence un intervalo suscrito.",
   "77fdf9a4e5c0285d": "Actualiza en segundo plano el estado de las ramas remotas.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de estado de los proveedores",
   "bae66b38e31db722": "Actualiza la disponibilidad, las versiones y el estado de autenticación de los proveedores. Las actualizaciones del catálogo de modelos siguen a las comprobaciones de actualización de proveedores.",
   "4105164e21ea3baf": "Monitor de energía del host",
@@ -17866,6 +18011,19 @@
       "c": "Más información"
     }
   ],
+  "d4c4a17fb0e33c4d": "Campana de cabina",
+  "26e3cced77715fd7": "Interruptor suave",
+  "32b057c90a7cca39": "Megafonía clásica",
+  "d4c1457791f13440": "Bronce grave",
+  "736fed6ec6f9d811": "Tono redondo",
+  "0fe037307a6f1434": "Cabina retro",
+  "b33dbfe03bbeb1bc": "Terciopelo grave",
+  "d9d80bea31b1503e": "Campana brillante",
+  "7440a5df6ad8dfa4": "Resonancia larga",
+  "149c6667c6bd2c9e": "Señal clara",
+  "27f5253a6b74dfc9": "Reproduce el tono del avión cuando un agente necesita una respuesta o aprobación, incluso si las notificaciones de los hilos están desactivadas.",
+  "8c8c5b7035e3f531": "Escuchar el tono del cinturón de seguridad",
+  "8dafe7dbc8f7d386": "Tono del cinturón de seguridad",
   "b98758fde5f1896b": "Alertas del sistema cuando un hilo termina, falla o necesita una respuesta o aprobación. Se aplica a este dispositivo mientras T3 Code está abierto.",
   "8f3543ce0f2efc8f": "Las notificaciones requieren un navegador compatible con HTTPS, o la app de escritorio. Solo sonido sigue disponible.",
   "ef17f1556922239b": "Las notificaciones no están disponibles en este navegador. Solo sonido sigue disponible.",
@@ -21279,6 +21437,7 @@
   "6481013eafb34fdb": "pull request inactividad resolución automática fusionar cerrar barra lateral",
   "f1c5283ef348ebb4": "hilo tiempo de espera actividad barra lateral",
   "06fc34ffaa476b64": "notificación sonido alerta finalización respuesta aprobación escritorio",
+  "759c6e4169cb5590": "avión sonido agente notificación respuesta aprobación alerta",
   "e53926e46882fb86": "notificación aviso emergente finalización respuesta aprobación error",
   "5ac8ffe5a0115823": "locale traducción english inglés deutsch alemán español spanish français francés português portugués brasil brasileño chino 中文 japonés 日本語 coreano 한국어 ruso русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "marca de tiempo reloj configuración regional sistema navegador so 12 horas 24 horas",
@@ -23727,8 +23886,21 @@
   "a0a40e4f3b7652dd": ["Entradas del ", ["label"]],
   "6bfbb7478e35f0f6": "diccionario",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" a través de ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " a través de ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
   "c626556267b04869": "No se envió el dictado. Guarda de forma segura o elimina las claves del borrador original y vuelve a enviarlo.",
@@ -23752,11 +23924,21 @@
     " en la configuración de Control de versiones."
   ],
   "a21254b9f28477f8": ["Cuenta de ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Predeterminada (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Predeterminada (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Predeterminada",
   "9074ac3bf0bf490a": [
     "Este inicio de sesión ya no está activo, así que ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa la cuenta predeterminada."
   ],
   "4e1b110c75783939": "Quitar anulación",

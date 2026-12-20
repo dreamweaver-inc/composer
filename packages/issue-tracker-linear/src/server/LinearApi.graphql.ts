@@ -740,6 +740,61 @@ export declare namespace T3ReactionDelete {
   export type Result = typeof T3ReactionDelete.result.Type
 }
 
+export const UploadFileHeader = Schema.Struct({
+  /** Upload file header key. */
+  key: Schema.String,
+  /** Upload file header value. */
+  value: Schema.String
+})
+export interface UploadFileHeader extends Schema.Struct.Type<typeof UploadFileHeader.fields> {}
+
+/** Represents a file upload destination with a pre-signed upload URL, asset URL, and required request headers for uploading to cloud storage. */
+export const UploadFile = Schema.Struct({
+  /** The permanent asset URL where the file will be accessible after upload. */
+  assetUrl: Schema.String,
+  /** The pre-signed URL to which the file should be uploaded via a PUT request. */
+  uploadUrl: Schema.String,
+  /** HTTP headers that must be included in the PUT request to the upload URL. */
+  headers: Schema.Array(UploadFileHeader)
+})
+export interface UploadFile extends Schema.Struct.Type<typeof UploadFile.fields> {}
+
+export const UploadPayload = Schema.Struct({
+  /** Whether the operation was successful. */
+  success: Schema.Boolean,
+  /** The upload file details including signed URL, asset URL, and required headers. Null if the upload could not be prepared. */
+  uploadFile: Schema.NullOr(UploadFile)
+})
+export interface UploadPayload extends Schema.Struct.Type<typeof UploadPayload.fields> {}
+
+/** `mutation T3FileUpload` */
+export const T3FileUpload = GraphQL.mutation("T3FileUpload", {
+  document: {
+    variables: [
+      { name: "contentType", body: "String!" },
+      { name: "filename", body: "String!" },
+      { name: "size", body: "Int!" }
+    ],
+    selections: [
+      { name: "fileUpload", body: ["(contentType:$", "contentType", " filename:$", "filename", " size:$", "size", "){success uploadFile{assetUrl uploadUrl headers{key value}}}"] }
+    ],
+    fragments: []
+  },
+  variables: {
+    contentType: Schema.String,
+    filename: Schema.String,
+    size: Shared.Int
+  },
+  result: Schema.Struct({
+    /** XHR request payload to upload an images, video and other attachments directly to Linear's cloud storage. */
+    fileUpload: UploadPayload
+  })
+})
+export declare namespace T3FileUpload {
+  export type Variables = typeof T3FileUpload.variables.Type
+  export type Result = typeof T3FileUpload.result.Type
+}
+
 /** An issue is the core work item in Linear. Issues belong to a team, have a workflow status, can be assigned to users, carry a priority level, and can be organized into projects and cycles. Issues support sub-issues (parent-child hierarchy up to 10 levels deep), labels, due dates, estimates, and SLA tracking. They can also be linked to other issues via relations, attached to releases, and tracked through their full history of changes. */
 export const T3IssueReactionsIssueIssue = Schema.Struct({
   /** Reactions associated with the issue. */
@@ -818,4 +873,4 @@ export declare namespace T3CommentReactions {
 }
 
 /** Every operation in LinearApi.graphql. */
-export const LinearApiGraphQLGroup = GraphQLGroup.make(T3Viewer, T3Issues, T3Issue, T3Comments, T3Team, T3IssueCreate, T3IssueUpdate, T3CommentCreate, T3ReactionCreate, T3ReactionDelete, T3IssueReactions, T3CommentReactions)
+export const LinearApiGraphQLGroup = GraphQLGroup.make(T3Viewer, T3Issues, T3Issue, T3Comments, T3Team, T3IssueCreate, T3IssueUpdate, T3CommentCreate, T3ReactionCreate, T3ReactionDelete, T3FileUpload, T3IssueReactions, T3CommentReactions)

@@ -1246,6 +1246,26 @@
       }
     ]
   ],
+  "54932d4c28fdc233": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " issue"],
+        "other": ["Updated ", ["count"], " issues"]
+      }
+    ]
+  ],
+  "099af824337a6eed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " issue"],
+        "other": ["Tried to update ", ["count"], " issues"]
+      }
+    ]
+  ],
   "20f346f2c784002c": [
     [
       "count",
@@ -8434,7 +8454,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "solicitação de alteração",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8443,7 +8467,11 @@
           [
             "term",
             "select",
-            { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "solicitações de alteração",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -12802,14 +12830,42 @@
   "c82c2e3732669c2f": "Os arquivos anexados podem somar até 10 MB por mensagem.",
   "b8fa79bd3694a4d5": "Este arquivo não pode ser anexado. As imagens precisam ser PNG, JPEG, GIF ou WebP.",
   "4ac4425e9c5460e8": "Não foi possível carregar este item.",
+  "e0087e5b47e19dbf": "Image is too large",
+  "8bf4b272f2bad2d4": "Images must be at most 10 MB.",
+  "0e8cb26ab4e71039": "Could not read image file",
+  "8b692058485bdb78": "Image upload failed",
+  "f6f2e4fd04eb0be6": "The tracker refused the image upload.",
   "bbb158c9f8808458": "Não foi possível publicar o comentário",
   "c0a2d58ea50122a3": "O rastreador recusou.",
   "687d9e0b04e5d23e": "Adicionar um comentário",
   "c28af7f82321f337": "Deixe um comentário",
   "39e1686dc3a77742": "Nota interna",
   "bd9638c8c6126488": "Responder ao cliente",
+  "3857e0c2a7823b02": "Uploading image",
+  "7cb314abcbd08fe4": "Attach image",
   "6a66deb361123960": "Publicando comentário",
   "75a44bdd14d5f8f2": "Comentar",
+  "03446cbea91ca450": "The tracker refused the description update.",
+  "cd672d83a8cf67d9": "Could not save description",
+  "f7b753a3a4286a99": "Add description… Type / for commands",
+  "5c71760552564704": "No description provided.",
+  "5339ba60011cc1f8": "Issue description",
+  "2371dc6e85675166": "Save failed",
+  "360ead52d7163dcc": "Add image",
+  "fba1adc379f22ba5": "Switch to rich editor",
+  "0ee3dec6646e89a6": "Switch to raw Markdown",
+  "07515dc14662c705": "Raw Markdown description",
+  "0f640c9721954bc1": "Write Markdown…",
+  "809aa864adfaef8a": "Insert block",
+  "64bc34e354672efe": "Drag to reorder block",
+  "1e850b13fa5eae43": "Salvo",
+  "f1c2b5efcc7cc7e7": "Alterações não salvas",
+  "58c9024be4791706": "Image",
+  "5ac63f41e7c2003f": "Rich",
+  "8b91914f78c56c40": "Markdown",
+  "d72c30caca92c0a5": "This description changed remotely while you were editing.",
+  "69af4f4ac1c72aa2": "Reload remote",
+  "96bc365df6a3a917": "Keep mine",
   "ccb1bd8c7385aa66": "Carregando issue",
   "30eb15110eddb5cc": ["Abrir no ", ["provider"]],
   "97881b6cf193fcf7": [
@@ -12871,6 +12927,10 @@
   "54420465784bb1bd": "Carregar comentários mais antigos",
   "a315f1af55e1949b": "Não foi possível carregar os comentários.",
   "9d82ebf35bfb4043": "Nada aconteceu aqui ainda.",
+  "b2a12c2b34602456": ["Imagem indisponível · ", ["name"]],
+  "efe833e6f67afbf4": "Uploading…",
+  "e15e07282e1b6ba6": "Open image in browser",
+  "f1044302960decc6": "Remove image",
   "72676bb6ee0259c2": "Estado",
   "b41dac24853bef0c": "Envolvimento",
   "5bcb1854d06fdb27": [["hidden"], " ocultos"],
@@ -12896,6 +12956,51 @@
   "309a68dc21af399d": "Qualquer pessoa",
   "4dc86e84bb5ece63": "Não foi possível ler as pessoas",
   "4103b6b8e0ff3f46": "Há mais pessoas do que as listadas aqui.",
+  "a46ab2fdb16986a5": "Plain paragraph",
+  "c6dfc7682f7a6d11": "Heading 1",
+  "514710074a1bf324": "Large section heading",
+  "bd3606c17d676304": "Heading 2",
+  "ba3cfc337b531be2": "Medium section heading",
+  "97bbb24f90cb2a09": "Heading 3",
+  "b829aa5a8800e1d5": "Small section heading",
+  "db49881381b6b23f": "Checklist",
+  "5e5bc0bc13c6c59b": "Interactive to-do list",
+  "ddca30cbd8fd6ce8": "Bulleted list",
+  "4ad179f1ff75168a": "Simple bullet list",
+  "80420869800efa4f": "Numbered list",
+  "acaf0931f4d7475d": "Ordered list",
+  "b5e22bb307f1cc2d": "Code block",
+  "a9e99cd537846475": "Syntax-highlighted snippet",
+  "08d3a1bd16f4c921": "Citar",
+  "5ecf5ac4801e5e5b": "Callout or blockquote",
+  "0de1725e6e5341ad": "Tabela",
+  "cdb889e29d153f18": "Insert a 3×3 markdown table",
+  "2b50f1ed3be7fcfa": "Divider",
+  "5cbe2c0769a9da58": "Horizontal rule",
+  "a2abf7c762846f68": "Image",
+  "24283474ddcebd14": "Upload and embed an image",
+  "0a376df6ee3df606": "No matching blocks",
+  "87730ebf8e4126ae": "Mention person",
+  "3d9dff14a11c4fdd": "Reference issue",
+  "c8b3f1804f03d3a6": "No matching people",
+  "6d1d1257c22978e4": "No matching issues",
+  "1f0a29b05b1ee22d": "Text formatting",
+  "34a14fa8cefc49a5": "Paste or type a URL…",
+  "2b3a6fa38b7152bc": "Link URL",
+  "3b27a6a490c52fa4": "Apply",
+  "b4ad44e0fd81b5b8": "Remove link",
+  "f04700434c174637": "Bold",
+  "e385758f0b6eff93": "Italic",
+  "59b13d75c8811014": "Strikethrough",
+  "2d43e9bf484c2066": "Inline code",
+  "83e7fe6401f0176f": "Vincular",
+  "7ba88c8269fe9634": "Clear formatting",
+  "dadf78a4479b79ef": "Table controls",
+  "9437d0b223e3ab5e": "+ Row",
+  "36bbaf6d26b36fb4": "+ Col",
+  "9048c5204a13fd34": "Del row",
+  "8730646600b19a4a": "Del col",
+  "00c92148c1dabfc4": "Delete table",
   "85da5e5141fa2893": "Não foi possível desvincular a issue",
   "8b025c5face1b204": "Não foi possível vincular a issue",
   "6d96e652810e6b8d": "O servidor recusou.",
@@ -13667,7 +13772,17 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " quer mesclar em ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": [
     "Falha ao copiar o link ",
@@ -15326,7 +15441,14 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "vinculado",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -15359,10 +15481,24 @@
   "5f029a6440de2840": "Itens vinculados indisponíveis",
   "f4c3f09d10b451b3": "O ambiente da thread não está disponível.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " vinculado"], "other": [["count"], " vinculados"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vinculado"],
+        "other": [["count"], " vinculados"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " aberto"], "other": [["count"], " abertos"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " aberto"],
+        "other": [["count"], " abertos"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Acompanhando: o agente é ativado quando as verificações terminam, alguém comenta ou o branch entra em conflito",
   "15a560968264b0ed": "Abrir",
@@ -16055,7 +16191,16 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "segundo",
+        "other": "segundos"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -17904,6 +18049,19 @@
       "c": "Mais informações"
     }
   ],
+  "d4c4a17fb0e33c4d": "Sino de cabine",
+  "26e3cced77715fd7": "Interruptor suave",
+  "32b057c90a7cca39": "Aviso de bordo",
+  "d4c1457791f13440": "Bronze grave",
+  "736fed6ec6f9d811": "Tom redondo",
+  "0fe037307a6f1434": "Cabine retrô",
+  "b33dbfe03bbeb1bc": "Veludo profundo",
+  "d9d80bea31b1503e": "Sino brilhante",
+  "7440a5df6ad8dfa4": "Ressonância longa",
+  "149c6667c6bd2c9e": "Sinal claro",
+  "27f5253a6b74dfc9": "Toca o aviso de cinto do avião quando um agente precisa de uma resposta ou aprovação, mesmo com as notificações de conversas desativadas.",
+  "8c8c5b7035e3f531": "Ouvir o som do cinto de segurança",
+  "8dafe7dbc8f7d386": "Som do cinto de segurança",
   "b98758fde5f1896b": "Alertas do sistema quando uma thread termina, falha ou precisa de uma resposta ou aprovação. Vale para este dispositivo enquanto o T3 Code está aberto.",
   "8f3543ce0f2efc8f": "As notificações exigem um navegador compatível via HTTPS ou o app desktop. A opção só som continua disponível.",
   "ef17f1556922239b": "As notificações não estão disponíveis neste navegador. A opção só som continua disponível.",
@@ -21318,6 +21476,7 @@
   "6481013eafb34fdb": "pull request inatividade conclusão automática merge fechar barra lateral",
   "f1c5283ef348ebb4": "thread tempo limite atividade barra lateral",
   "06fc34ffaa476b64": "notificação som alerta conclusão resposta aprovação desktop",
+  "759c6e4169cb5590": "avião som agente notificação resposta aprovação alerta",
   "e53926e46882fb86": "notificação aviso pop-up conclusão resposta aprovação falha",
   "5ac8ffe5a0115823": "idioma localidade tradução inglês english deutsch alemão español espanhol français francês português portuguese brasil brasileiro chinês 中文 japonês 日本語 coreano 한국어 russo русский sueco swedish svenska sprache idioma langue 语言 言語 언어 язык",
   "c07429ef849c64c3": "horário relógio localidade sistema navegador so 12 horas 24 horas",
@@ -23736,8 +23895,21 @@
   "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
   "6bfbb7478e35f0f6": "dicionário",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
@@ -23761,11 +23933,21 @@
     " nas configurações de Controle de versão."
   ],
   "a21254b9f28477f8": ["Conta do ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Padrão (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Padrão (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Padrão",
   "9074ac3bf0bf490a": [
     "Este login não está mais conectado, então ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " usa a conta padrão."
   ],
   "4e1b110c75783939": "Remover substituição",

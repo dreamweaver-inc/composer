@@ -445,6 +445,40 @@ describe("issue toolkit handlers", () => {
     ),
   );
 
+  it.effect("updates an issue's title and description via update_issue", () =>
+    Effect.gen(function* () {
+      const updates = yield* Ref.make<
+        ReadonlyArray<{ key: string; title?: string; body?: string }>
+      >([]);
+      const tracker = LINEAR;
+      const linear = makeLinearTracker({
+        update: ({ key, title, body }) =>
+          Ref.update(updates, (list) => [
+            ...list,
+            {
+              key,
+              ...(title === undefined ? {} : { title }),
+              ...(body === undefined ? {} : { body }),
+            },
+          ]),
+      });
+      const harness = yield* makeHarness({
+        trackers: [linear],
+        binding: { tracker, scope: "ENG" },
+        issueOverrides: null,
+      });
+      const updated = yield* harness.call("update_issue", {
+        key: "ENG-42",
+        title: "Updated title",
+        body: "## Scratchpad\n\n- [x] Done",
+      });
+      expect(updated).toMatchObject({ tracker, scope: "ENG", key: "ENG-42" });
+      expect(yield* Ref.get(updates)).toEqual([
+        { key: "ENG-42", title: "Updated title", body: "## Scratchpad\n\n- [x] Done" },
+      ]);
+    }).pipe(Effect.scoped),
+  );
+
   it.effect("refuses a credential without the issues capability", () =>
     Effect.scoped(
       Effect.gen(function* () {

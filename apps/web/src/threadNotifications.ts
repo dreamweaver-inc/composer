@@ -1,9 +1,41 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import type { ClientSettings } from "@t3tools/contracts/settings";
+import type { ClientSettings, SeatbeltChime } from "@t3tools/contracts/settings";
 import { msg, type Msg } from "gt-react";
 
 import completionUrl from "./assets/notification-completion.mp3";
 import inputUrl from "./assets/notification-input.mp3";
+import cabinBellUrl from "./assets/seatbelt/cabin-bell.mp3";
+import softSwitchUrl from "./assets/seatbelt/soft-switch.mp3";
+import classicPaUrl from "./assets/seatbelt/classic-pa.mp3";
+import lowBronzeUrl from "./assets/seatbelt/low-bronze.mp3";
+import roundToneUrl from "./assets/seatbelt/round-tone.mp3";
+import vintageCabinUrl from "./assets/seatbelt/vintage-cabin.mp3";
+import deepVelvetUrl from "./assets/seatbelt/deep-velvet.mp3";
+import brightBellUrl from "./assets/seatbelt/bright-bell.mp3";
+import longGlowUrl from "./assets/seatbelt/long-glow.mp3";
+import clearSignalUrl from "./assets/seatbelt/clear-signal.mp3";
+import { isElectron } from "./env";
+
+const threadSounds = { completion: completionUrl, input: inputUrl };
+const seatbeltSounds = {
+  "cabin-bell": cabinBellUrl,
+  "soft-switch": softSwitchUrl,
+  "classic-pa": classicPaUrl,
+  "low-bronze": lowBronzeUrl,
+  "round-tone": roundToneUrl,
+  "vintage-cabin": vintageCabinUrl,
+  "deep-velvet": deepVelvetUrl,
+  "bright-bell": brightBellUrl,
+  "long-glow": longGlowUrl,
+  "clear-signal": clearSignalUrl,
+} satisfies Record<Exclude<SeatbeltChime, "off">, string>;
+const notificationSounds = { ...threadSounds, ...seatbeltSounds };
+
+export const DEFAULT_SEATBELT_SOUND = "round-tone";
+
+export function selectedSeatbeltChime(settings: ClientSettings): SeatbeltChime {
+  return settings.seatbeltChime ?? (isElectron ? DEFAULT_SEATBELT_SOUND : "off");
+}
 
 type NotificationMode = ClientSettings["notificationMode"];
 export const NOTIFICATION_MODE_LABELS = {
@@ -102,30 +134,32 @@ function loadNotificationBuffer(context: AudioContext, url: string): Promise<Aud
 }
 
 /** Called from a gesture so browsers allow later background playback. */
-export function unlockNotificationAudio() {
-  // Firefox's dom.webaudio.enabled=false removes AudioContext.
-  if (typeof AudioContext === "undefined") return;
+export function unlockNotificationAudio(chime: SeatbeltChime = "off") {
+  if (typeof AudioContext === "undefined" || audioContext?.state === "running") return;
   const firstUnlock = audioContext === undefined;
   audioContext ??= new AudioContext();
-  void audioContext.resume().catch(() => undefined);
-  if (!firstUnlock) return;
-  // Fetch and decode during interaction so the first alert is ready when the thread finishes.
-  for (const url of [completionUrl, inputUrl]) {
-    void loadNotificationBuffer(audioContext, url).catch(() => undefined);
+  const ready = audioContext.resume().catch(() => undefined);
+  if (firstUnlock) {
+    const urls = Object.values(threadSounds);
+    if (chime !== "off") urls.push(seatbeltSounds[chime]);
+    for (const url of urls) {
+      void loadNotificationBuffer(audioContext, url).catch(() => undefined);
+    }
   }
+  return ready;
 }
 
 export async function playNotificationSound(
-  kind: "completion" | "input",
+  kind: keyof typeof notificationSounds,
   shouldPlay: () => boolean,
 ) {
   if (!audioContext || audioContext.state !== "running") return;
   const context = audioContext;
-  const url = kind === "completion" ? completionUrl : inputUrl;
+  const url = notificationSounds[kind];
   try {
     const decoded = await loadNotificationBuffer(context, url);
     if (!shouldPlay() || context.state !== "running") return;
-    // Coalesce same-sound bursts after decode to avoid clipping; input and completion alerts keep separate slots.
+    // Coalesce same-sound bursts after decode to avoid clipping.
     if (context.currentTime < (playingUntil.get(url) ?? 0)) return;
     const source = context.createBufferSource();
     source.buffer = decoded;

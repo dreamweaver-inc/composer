@@ -1127,6 +1127,26 @@
       }
     ]
   ],
+  "54932d4c28fdc233": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " issue"],
+        "other": ["Updated ", ["count"], " issues"]
+      }
+    ]
+  ],
+  "099af824337a6eed": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " issue"],
+        "other": ["Tried to update ", ["count"], " issues"]
+      }
+    ]
+  ],
   "20f346f2c784002c": [
     [
       "count",
@@ -7838,7 +7858,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -12062,14 +12090,42 @@
   "c82c2e3732669c2f": "첨부 파일은 메시지당 합계 10MB까지 가능합니다.",
   "b8fa79bd3694a4d5": "이 파일은 첨부할 수 없습니다. 이미지는 PNG, JPEG, GIF 또는 WebP여야 합니다.",
   "4ac4425e9c5460e8": "이 항목을 불러올 수 없습니다.",
+  "e0087e5b47e19dbf": "Image is too large",
+  "8bf4b272f2bad2d4": "Images must be at most 10 MB.",
+  "0e8cb26ab4e71039": "Could not read image file",
+  "8b692058485bdb78": "Image upload failed",
+  "f6f2e4fd04eb0be6": "The tracker refused the image upload.",
   "bbb158c9f8808458": "댓글을 게시할 수 없습니다",
   "c0a2d58ea50122a3": "트래커가 거부했습니다.",
   "687d9e0b04e5d23e": "댓글 추가",
   "c28af7f82321f337": "댓글 남기기",
   "39e1686dc3a77742": "내부 메모",
   "bd9638c8c6126488": "고객에게 답변",
+  "3857e0c2a7823b02": "Uploading image",
+  "7cb314abcbd08fe4": "Attach image",
   "6a66deb361123960": "댓글 게시 중",
   "75a44bdd14d5f8f2": "댓글 달기",
+  "03446cbea91ca450": "The tracker refused the description update.",
+  "cd672d83a8cf67d9": "Could not save description",
+  "f7b753a3a4286a99": "Add description… Type / for commands",
+  "5c71760552564704": "No description provided.",
+  "5339ba60011cc1f8": "Issue description",
+  "2371dc6e85675166": "Save failed",
+  "360ead52d7163dcc": "Add image",
+  "fba1adc379f22ba5": "Switch to rich editor",
+  "0ee3dec6646e89a6": "Switch to raw Markdown",
+  "07515dc14662c705": "Raw Markdown description",
+  "0f640c9721954bc1": "Write Markdown…",
+  "809aa864adfaef8a": "Insert block",
+  "64bc34e354672efe": "Drag to reorder block",
+  "1e850b13fa5eae43": "저장됨",
+  "f1c2b5efcc7cc7e7": "저장되지 않은 변경 사항",
+  "58c9024be4791706": "Image",
+  "5ac63f41e7c2003f": "Rich",
+  "8b91914f78c56c40": "Markdown",
+  "d72c30caca92c0a5": "This description changed remotely while you were editing.",
+  "69af4f4ac1c72aa2": "Reload remote",
+  "96bc365df6a3a917": "Keep mine",
   "ccb1bd8c7385aa66": "이슈 불러오는 중",
   "30eb15110eddb5cc": [["provider"], "에서 열기"],
   "97881b6cf193fcf7": [
@@ -12131,6 +12187,10 @@
   "54420465784bb1bd": "이전 댓글 불러오기",
   "a315f1af55e1949b": "댓글을 불러올 수 없습니다.",
   "9d82ebf35bfb4043": "아직 활동이 없습니다.",
+  "b2a12c2b34602456": ["이미지를 사용할 수 없음 · ", ["name"]],
+  "efe833e6f67afbf4": "Uploading…",
+  "e15e07282e1b6ba6": "Open image in browser",
+  "f1044302960decc6": "Remove image",
   "72676bb6ee0259c2": "상태",
   "b41dac24853bef0c": "참여",
   "5bcb1854d06fdb27": [["hidden"], "개 숨김"],
@@ -12155,6 +12215,51 @@
   "309a68dc21af399d": "모든 사람",
   "4dc86e84bb5ece63": "사용자 목록을 읽을 수 없습니다",
   "4103b6b8e0ff3f46": "여기에 표시된 것보다 사용자가 더 있습니다.",
+  "a46ab2fdb16986a5": "Plain paragraph",
+  "c6dfc7682f7a6d11": "Heading 1",
+  "514710074a1bf324": "Large section heading",
+  "bd3606c17d676304": "Heading 2",
+  "ba3cfc337b531be2": "Medium section heading",
+  "97bbb24f90cb2a09": "Heading 3",
+  "b829aa5a8800e1d5": "Small section heading",
+  "db49881381b6b23f": "Checklist",
+  "5e5bc0bc13c6c59b": "Interactive to-do list",
+  "ddca30cbd8fd6ce8": "Bulleted list",
+  "4ad179f1ff75168a": "Simple bullet list",
+  "80420869800efa4f": "Numbered list",
+  "acaf0931f4d7475d": "Ordered list",
+  "b5e22bb307f1cc2d": "Code block",
+  "a9e99cd537846475": "Syntax-highlighted snippet",
+  "08d3a1bd16f4c921": "인용",
+  "5ecf5ac4801e5e5b": "Callout or blockquote",
+  "0de1725e6e5341ad": "테이블",
+  "cdb889e29d153f18": "Insert a 3×3 markdown table",
+  "2b50f1ed3be7fcfa": "Divider",
+  "5cbe2c0769a9da58": "Horizontal rule",
+  "a2abf7c762846f68": "Image",
+  "24283474ddcebd14": "Upload and embed an image",
+  "0a376df6ee3df606": "No matching blocks",
+  "87730ebf8e4126ae": "Mention person",
+  "3d9dff14a11c4fdd": "Reference issue",
+  "c8b3f1804f03d3a6": "No matching people",
+  "6d1d1257c22978e4": "No matching issues",
+  "1f0a29b05b1ee22d": "Text formatting",
+  "34a14fa8cefc49a5": "Paste or type a URL…",
+  "2b3a6fa38b7152bc": "Link URL",
+  "3b27a6a490c52fa4": "Apply",
+  "b4ad44e0fd81b5b8": "Remove link",
+  "f04700434c174637": "Bold",
+  "e385758f0b6eff93": "Italic",
+  "59b13d75c8811014": "Strikethrough",
+  "2d43e9bf484c2066": "Inline code",
+  "83e7fe6401f0176f": "연결",
+  "7ba88c8269fe9634": "Clear formatting",
+  "dadf78a4479b79ef": "Table controls",
+  "9437d0b223e3ab5e": "+ Row",
+  "36bbaf6d26b36fb4": "+ Col",
+  "9048c5204a13fd34": "Del row",
+  "8730646600b19a4a": "Del col",
+  "00c92148c1dabfc4": "Delete table",
   "85da5e5141fa2893": "이슈 연결을 해제할 수 없습니다",
   "8b025c5face1b204": "이슈를 연결할 수 없습니다",
   "6d96e652810e6b8d": "서버가 거부했습니다.",
@@ -12891,9 +12996,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14442,7 +14553,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14474,8 +14592,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -15122,7 +15256,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -16909,6 +17051,19 @@
       "c": "자세히 알아보기"
     }
   ],
+  "d4c4a17fb0e33c4d": "기내 종소리",
+  "26e3cced77715fd7": "부드러운 스위치",
+  "32b057c90a7cca39": "기내 방송",
+  "d4c1457791f13440": "낮은 청동음",
+  "736fed6ec6f9d811": "둥근 소리",
+  "0fe037307a6f1434": "복고풍 기내음",
+  "b33dbfe03bbeb1bc": "깊은 벨벳",
+  "d9d80bea31b1503e": "맑은 종소리",
+  "7440a5df6ad8dfa4": "긴 여운",
+  "149c6667c6bd2c9e": "또렷한 신호음",
+  "27f5253a6b74dfc9": "에이전트가 입력이나 승인을 요청하면 비행기 안전벨트 알림음을 재생합니다. 스레드 알림이 꺼져 있어도 소리가 납니다.",
+  "8c8c5b7035e3f531": "안전벨트 알림음 미리 듣기",
+  "8dafe7dbc8f7d386": "안전벨트 알림음",
   "b98758fde5f1896b": "스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요할 때 시스템 알림을 표시합니다. T3 Code가 열려 있는 동안 이 기기에 적용됩니다.",
   "8f3543ce0f2efc8f": "알림을 사용하려면 HTTPS로 접속한 지원 브라우저나 데스크톱 앱이 필요합니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
   "ef17f1556922239b": "이 브라우저에서는 알림을 사용할 수 없습니다. 소리만 사용하는 옵션은 계속 사용할 수 있습니다.",
@@ -20244,6 +20399,7 @@
   "6481013eafb34fdb": "풀 리퀘스트 비활성 자동 정리 병합 닫기 사이드바",
   "f1c5283ef348ebb4": "스레드 시간 제한 활동 사이드바",
   "06fc34ffaa476b64": "알림 소리 경고 완료 입력 승인 데스크톱",
+  "759c6e4169cb5590": "비행기 소리 에이전트 알림 입력 승인 경고",
   "e53926e46882fb86": "알림 토스트 팝업 완료 입력 승인 실패",
   "5ac8ffe5a0115823": "로캘 번역 언어 english 영어 deutsch 독일어 español 스페인어 français 프랑스어 português 포르투갈어 brasil 브라질 중국어 中文 일본어 日本語 한국어 korean русский 스웨덴어 swedish svenska 러시아어 sprache idioma langue 语言 言語 язык",
   "c07429ef849c64c3": "타임스탬프 시계 로캘 시스템 브라우저 OS 12시간 24시간",
@@ -22381,8 +22537,24 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22397,8 +22569,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22472,8 +22660,21 @@
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
-    { "i": 1, "v": "v" }
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "을(를) 통한 "
+      ]
+    },
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -22496,11 +22697,21 @@
     " 소유자 설정을 따릅니다."
   ],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "기본값(",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "기본값",
   "9074ac3bf0bf490a": [
     "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     "은(는) 기본 계정을 사용합니다."
   ],
   "4e1b110c75783939": "재정의 해제",

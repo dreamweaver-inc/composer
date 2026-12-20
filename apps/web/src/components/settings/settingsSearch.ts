@@ -878,6 +878,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("notification sound alert completion input approval desktop")],
   },
   {
+    id: "seatbelt-chime",
+    title: msg("Seatbelt chime"),
+    to: "/settings/general",
+    searchTerms: [msg("airplane sound agent notification input approval alert")],
+  },
+  {
     id: "in-app-notifications",
     title: msg("In-app notifications"),
     to: "/settings/general",

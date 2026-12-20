@@ -11,6 +11,7 @@ import { RELEASED_COMPLETION_GRACE_MS } from "./ThreadNotificationCoordinator.lo
 const state = vi.hoisted(() => ({
   mode: "notifications",
   inApp: false,
+  chime: "off",
   toast: vi.fn(),
   closeToast: vi.fn(),
   shells: null as unknown as { set: (id: string, value: unknown) => void },
@@ -60,7 +61,7 @@ vi.mock(import("../state/threads"), async (original) => {
     ...actual,
     environmentThreadShells: {
       ...actual.environmentThreadShells,
-      pendingSubagentRequestsAtom: (() => noRequestsAtom) as never,
+      pendingSubagentRequestsAtom: (() => subagentRequestsAtom) as never,
       get delegatedUnderParentAtom() {
         return noDelegatedAtom as never;
       },
@@ -90,6 +91,7 @@ vi.mock(import("../hooks/useSettings"), async (original) => ({
     inAppNotificationsEnabled: state.inApp,
     sidebarProjectGroupingMode: "repository",
     sidebarProjectGroupingOverrides: {},
+    seatbeltChime: state.chime,
   })) as never,
 }));
 vi.mock(import("../threadNotifications"), async (original) => ({
@@ -105,7 +107,7 @@ import { startThreadNotifications } from "./ThreadNotificationCoordinator";
 let registry: AtomRegistry.AtomRegistry;
 const shellAtom = Atom.family((_id: string) => Atom.make<unknown>(null));
 const environmentIdsAtom = Atom.make<ReadonlyArray<string>>([]);
-const noRequestsAtom = Atom.make<ReadonlyMap<string, "approval" | "user_input">>(new Map());
+const subagentRequestsAtom = Atom.make<ReadonlyMap<string, "approval" | "user_input">>(new Map());
 const noDelegatedAtom = Atom.make<ReadonlySet<string>>(new Set<string>());
 const projectsAtom = Atom.make(
   ["project", "other"].map((id) => ({
@@ -227,11 +229,12 @@ function setup() {
   stack.defer(() => testRegistry.dispose());
   state.mode = "notifications";
   state.inApp = false;
+  state.chime = "off";
   state.settingsListeners.clear();
   useUiStateStore.setState({ sidebarProjectScopeKeys: [] });
   stack.defer(() => useUiStateStore.setState({ sidebarProjectScopeKeys: [] }));
   registry.set(environmentIdsAtom, ["one", "two"]);
-  registry.set(noRequestsAtom, new Map());
+  registry.set(subagentRequestsAtom, new Map());
   state.shells.set("one", shell());
   state.shells.set("two", shell());
   focused = false;
@@ -283,7 +286,7 @@ it("notifies for a request added while a cursor-only snapshot keeps the thread l
     ...initial,
     snapshot: Option.map(initial.snapshot, (value) => ({ ...value, snapshotSequence: 1 })),
   });
-  registry.set(noRequestsAtom, new Map([["thread", "approval"]]));
+  registry.set(subagentRequestsAtom, new Map([["thread", "approval"]]));
   await vi.waitFor(() => expect(TestNotification.sent).toHaveLength(1));
   expect(TestNotification.sent[0]?.title).toBe("Approval needed");
 });
@@ -328,6 +331,67 @@ it.each(["hasPendingApprovals"] as const)(
     expect(TestNotification.sent.map(({ title }) => title)).toEqual([title, title]);
   },
 );
+
+it("chimes only for new questions and approvals with regular notifications off", async () => {
+  await using app = setup();
+  using _bridge = stubGlobal("desktopBridge", {});
+  state.mode = "off";
+  state.chime = "round-tone";
+  state.shells.set("one", shell({ hasPendingApprovals: true }));
+  app.start();
+  expect(state.unlock).toHaveBeenCalledTimes(1);
+  expect(state.sound).not.toHaveBeenCalled();
+  state.shells.set(
+    "one",
+    shell({
+      latestTurn: { turnId: "turn", state: "completed", completedAt: "2026-09-13T07:00:01.000Z" },
+    }),
+  );
+  state.shells.set("one", shell({ session: { status: "error" } }));
+  expect(state.sound).not.toHaveBeenCalled();
+  state.shells.set("one", shell({ hasPendingUserInput: true }));
+  state.shells.set("one", shell({ hasPendingUserInput: true }));
+  state.shells.set("two", shell({ hasPendingApprovals: true }));
+  await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(2));
+  expect(state.sound.mock.calls.map(([sound]) => sound)).toEqual(["round-tone", "round-tone"]);
+  expect(TestNotification.sent).toEqual([]);
+  const shouldPlay = state.sound.mock.calls[0]![1];
+  expect(shouldPlay()).toBe(true);
+  state.chime = "off";
+  app.changeSettings();
+  expect(shouldPlay()).toBe(false);
+  state.shells.set("two", shell({ hasPendingUserInput: true }));
+  expect(state.sound).toHaveBeenCalledTimes(2);
+});
+
+it("chimes for an agent asking through a parent and ignores repeated snapshots", async () => {
+  await using app = setup();
+  app.setEnvironmentIds(["one"]);
+  state.mode = "off";
+  state.chime = "round-tone";
+  app.start();
+  for (const kind of ["user_input", "approval"] as const) {
+    registry.set(subagentRequestsAtom, new Map([["thread", kind]]));
+    registry.set(subagentRequestsAtom, new Map([["thread", kind]]));
+    registry.set(subagentRequestsAtom, new Map());
+  }
+  await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(2));
+  expect(state.sound.mock.calls.map(([sound]) => sound)).toEqual(["round-tone", "round-tone"]);
+});
+
+it("uses a single chime in place of the input alert and restores it when switched off", async () => {
+  await using app = setup();
+  state.mode = "sound";
+  state.chime = "soft-switch";
+  app.start();
+  state.shells.set("one", shell({ hasPendingApprovals: true }));
+  await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(1));
+  state.chime = "off";
+  app.changeSettings();
+  state.shells.set("two", shell({ hasPendingUserInput: true }));
+  await vi.waitFor(() => expect(state.sound).toHaveBeenCalledTimes(2));
+  expect(state.sound.mock.calls.map(([sound]) => sound)).toEqual(["soft-switch", "input"]);
+});
 
 it.each([false])(
   "presents one completion when a monitor ends with a final wake (disconnected: %s)",

@@ -10,15 +10,22 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import type * as Scope from "effect/Scope";
 import {
   GraphQLClient,
   GraphQLClientError,
   GraphQLMiddleware,
   GraphQLProtocol,
 } from "effect/graphql";
-import { HttpClient } from "effect/http";
+import {
+  FetchHttpClient,
+  HttpClient,
+  type HttpClientError,
+  HttpClientRequest,
+  type HttpClientResponse,
+} from "effect/http";
 import * as Headers from "effect/http/Headers";
-import { LINEAR_KIND } from "../shared/issueUrl.ts";
+import { isLinearMediaUrl, LINEAR_KIND } from "../shared/issueUrl.ts";
 import { IssueTrackerError } from "@t3tools/source-control-core/server/IssueTracker";
 import * as IssueTrackerHost from "@t3tools/source-control-core/server/IssueTrackerHost";
 
@@ -55,6 +62,8 @@ export type LinearHistoryEntry = IssueHistory;
 
 export const KIND = LINEAR_KIND;
 const DEFAULT_API_URL = "https://api.linear.app/graphql";
+const MAX_MEDIA_REDIRECTS = 3;
+const MANUAL_REDIRECT: RequestInit = { redirect: "manual" };
 
 const LinearApiConfig = Config.all({
   apiUrl: Config.String("T3CODE_LINEAR_API_URL").pipe(Config.withDefault(DEFAULT_API_URL)),
@@ -156,6 +165,19 @@ export class LinearApi extends Context.Service<
       },
       IssueTrackerError
     >;
+    readonly uploadFile: (input: {
+      readonly fileName: string;
+      readonly contentType: string;
+      readonly bytes: Uint8Array;
+    }) => Effect.Effect<string, IssueTrackerError>;
+    readonly fetchMedia: (input: {
+      readonly url: string;
+      readonly headers: Readonly<Record<string, string>>;
+    }) => Effect.Effect<
+      HttpClientResponse.HttpClientResponse | null,
+      HttpClientError.HttpClientError | IssueTrackerError,
+      Scope.Scope
+    >;
   }
 >()("@t3tools/issue-tracker-linear/server/LinearApi") {}
 
@@ -238,6 +260,7 @@ export const make = Effect.gen(function* () {
   // Only a default-carrying string: nothing in the environment can make it fail.
   const config = yield* LinearApiConfig.pipe(Effect.orDie);
   const httpClient = yield* HttpClient.HttpClient;
+  const mediaHttpClient = HttpClient.withScope(httpClient);
   const host = yield* IssueTrackerHost.IssueTrackerHost;
 
   const client = yield* GraphQLClient.make(LinearGroup).pipe(
@@ -424,6 +447,78 @@ export const make = Effect.gen(function* () {
           })),
         );
 
+  const uploadFile: LinearApi["Service"]["uploadFile"] = Effect.fn("LinearApi.uploadFile")(
+    function* (input) {
+      const prepared = yield* call("uploadFile", (linear) =>
+        linear.T3FileUpload({
+          contentType: input.contentType,
+          filename: input.fileName,
+          size: input.bytes.byteLength,
+        }),
+      );
+      const upload = prepared.fileUpload.uploadFile;
+      if (!prepared.fileUpload.success || upload === null) {
+        return yield* fail("uploadFile", "failed", "Linear did not prepare the file upload.");
+      }
+      let request = HttpClientRequest.put(upload.uploadUrl).pipe(
+        HttpClientRequest.setHeader("content-type", input.contentType),
+        HttpClientRequest.setHeader("cache-control", "public, max-age=31536000"),
+      );
+      for (const header of upload.headers) {
+        request = HttpClientRequest.setHeader(request, header.key, header.value);
+      }
+      request = HttpClientRequest.bodyUint8Array(request, input.bytes, input.contentType);
+      const response = yield* httpClient.execute(request).pipe(
+        Effect.scoped,
+        Effect.mapError((cause) =>
+          fail("uploadFile", "failed", "Could not upload the file to Linear storage.", { cause }),
+        ),
+      );
+      if (response.status >= 400) {
+        return yield* fail(
+          "uploadFile",
+          "failed",
+          `Linear storage rejected the upload (HTTP ${response.status}).`,
+        );
+      }
+      return upload.assetUrl;
+    },
+  );
+
+  const fetchMedia: LinearApi["Service"]["fetchMedia"] = Effect.fn("LinearApi.fetchMedia")(
+    function* (input) {
+      const token = yield* storedToken("fetchMedia");
+      let target = input.url;
+      for (let hop = 0; ; hop += 1) {
+        // Only send the Linear API key to `uploads.linear.app`; presigned object-store redirects
+        // authorize with their own query signature and can reject an extra Authorization header.
+        const authorization = isLinearMediaUrl(target) ? token : null;
+        const response: HttpClientResponse.HttpClientResponse = yield* mediaHttpClient
+          .execute(
+            HttpClientRequest.get(target).pipe(
+              HttpClientRequest.setHeaders({
+                ...input.headers,
+                "accept-encoding": "identity",
+                ...(authorization === null ? {} : { authorization }),
+              }),
+            ),
+          )
+          .pipe(
+            Effect.provideService(FetchHttpClient.RequestInit, MANUAL_REDIRECT),
+            Effect.provideService(HttpClient.TracerDisabledWhen, () => true),
+          );
+        const location = response.headers.location;
+        if (response.status < 300 || response.status >= 400) return response;
+        if (!location || hop >= MAX_MEDIA_REDIRECTS) return null;
+        const next = URL.parse(location, target);
+        if (next === null || next.protocol !== "https:" || next.username || next.password) {
+          return null;
+        }
+        target = next.toString();
+      }
+    },
+  );
+
   return LinearApi.of({
     viewer,
     listIssues,
@@ -436,6 +531,8 @@ export const make = Effect.gen(function* () {
     createReaction,
     deleteReaction,
     listReactions,
+    uploadFile,
+    fetchMedia,
   });
 });
 

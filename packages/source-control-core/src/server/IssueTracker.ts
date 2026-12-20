@@ -4,6 +4,8 @@
  */
 import * as Schema from "effect/Schema";
 import type * as Effect from "effect/Effect";
+import type * as Scope from "effect/Scope";
+import type { HttpClientError, HttpClientResponse } from "effect/http";
 import type {
   IssueState,
   IssueCandidates,
@@ -23,6 +25,7 @@ import type {
   IssueTemplateList,
   IssueTrackerKind,
   IssueTrackerScope,
+  IssueUploadMediaResult,
   IssueViewerPermissions,
   StandaloneIssueTrackerDescriptor,
 } from "@t3tools/contracts";
@@ -214,6 +217,28 @@ export interface IssueTrackerApi {
   readonly listCandidates?: (
     input: IssueScopeTarget & { readonly query?: string | undefined },
   ) => Effect.Effect<IssueCandidates, IssueTrackerError>;
+
+  /** Whether a URL points to credentialed media hosted by this tracker (e.g. `uploads.linear.app`). */
+  readonly isMediaUrl?: (url: string) => boolean;
+
+  /** Only called when `capabilities.uploadMedia` is true. */
+  readonly uploadMedia?: (
+    input: IssueScopeTarget & {
+      readonly fileName: string;
+      readonly mimeType: string;
+      readonly bytes: Uint8Array;
+    },
+  ) => Effect.Effect<IssueUploadMediaResult, IssueTrackerError>;
+
+  /** Fetches credentialed media hosted by this tracker so clients can display private assets. */
+  readonly fetchMedia?: (input: {
+    readonly url: string;
+    readonly headers: Readonly<Record<string, string>>;
+  }) => Effect.Effect<
+    HttpClientResponse.HttpClientResponse | null,
+    HttpClientError.HttpClientError | IssueTrackerError,
+    Scope.Scope
+  >;
 }
 
 /** What a user saved to reach a standalone tracker: the secret, and the descriptor's fields. */

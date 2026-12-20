@@ -296,6 +296,21 @@ export const NotificationMode = Schema.Literals([
 ]);
 export type NotificationMode = typeof NotificationMode.Type;
 
+export const SeatbeltChime = Schema.Literals([
+  "off",
+  "cabin-bell",
+  "soft-switch",
+  "classic-pa",
+  "low-bronze",
+  "round-tone",
+  "vintage-cabin",
+  "deep-velvet",
+  "bright-bell",
+  "long-glow",
+  "clear-signal",
+]);
+export type SeatbeltChime = typeof SeatbeltChime.Type;
+
 export const QuitConfirmationMode = Schema.Literals(["direct", "hold", "double-click"]);
 export type QuitConfirmationMode = typeof QuitConfirmationMode.Type;
 const DEFAULT_QUIT_CONFIRMATION_MODE: QuitConfirmationMode = "hold";
@@ -436,6 +451,7 @@ export const ClientSettingsSchema = Schema.Struct({
   notificationMode: NotificationMode.pipe(
     Schema.withDecodingDefault(Effect.succeed("off" as const)),
   ),
+  seatbeltChime: Schema.optionalKey(SeatbeltChime),
   inAppNotificationsEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   diffColorScheme: DiffColorScheme.pipe(
     Schema.withDecodingDefault(Effect.succeed("red-green" as const)),

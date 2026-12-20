@@ -10,7 +10,10 @@ import * as Exit from "effect/Exit";
 import * as Hash from "effect/Hash";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import type * as Scope from "effect/Scope";
+import type { HttpClientError, HttpClientResponse } from "effect/http";
 import {
+  ISSUE_UPLOAD_MEDIA_MAX_BYTES,
   IssueOperationError,
   IssueTrackerKind,
   IssueUnavailableError,
@@ -41,6 +44,8 @@ import {
   type IssueTrackerProjectBinding,
   issueTrackerBindingScopes,
   type IssueUpdateInput,
+  type IssueUploadMediaInput,
+  type IssueUploadMediaResult,
   type OrchestrationProjectShell,
   type ProjectId,
 } from "@t3tools/contracts";
@@ -216,6 +221,19 @@ export class IssueService extends Context.Service<
     readonly update: (input: IssueUpdateInput) => Effect.Effect<void, IssueError>;
     readonly setState: (input: IssueSetStateInput) => Effect.Effect<void, IssueError>;
     readonly react: (input: IssueReactionInput) => Effect.Effect<void, IssueError>;
+    readonly uploadMedia: (
+      input: IssueUploadMediaInput,
+    ) => Effect.Effect<IssueUploadMediaResult, IssueError>;
+    readonly fetchMedia: (
+      input: IssueScopeRef & {
+        readonly url: string;
+        readonly headers: Readonly<Record<string, string>>;
+      },
+    ) => Effect.Effect<
+      HttpClientResponse.HttpClientResponse | null,
+      IssueError | HttpClientError.HttpClientError,
+      Scope.Scope
+    >;
     /**
      * The tracker and container a project's own issues live in: the bound `scope` when named, else
      * the one `key`'s prefix names, else the project's default.
@@ -875,6 +893,53 @@ const make = Effect.gen(function* () {
       ),
     );
 
+  const uploadMedia: IssueService["Service"]["uploadMedia"] = (input) =>
+    requireWritable(input, "uploadMedia").pipe(
+      Effect.flatMap((project) => {
+        if (
+          project.api.uploadMedia === undefined ||
+          project.api.capabilities.uploadMedia !== true
+        ) {
+          return Effect.fail(unsupported("uploadMedia", "uploading media"));
+        }
+        const bytes = Buffer.from(input.dataBase64, "base64");
+        if (bytes.byteLength === 0 || bytes.byteLength > ISSUE_UPLOAD_MEDIA_MAX_BYTES) {
+          return Effect.fail(
+            new IssueOperationError({
+              operation: "uploadMedia",
+              detail: "The uploaded file must be non-empty and at most 10 MiB.",
+            }),
+          );
+        }
+        return project.api
+          .uploadMedia({
+            cwd: project.project.workspaceRoot,
+            host: project.host,
+            scope: project.scope,
+            fileName: input.fileName,
+            mimeType: input.mimeType,
+            bytes,
+          })
+          .pipe(Effect.mapError(toIssueError("uploadMedia")));
+      }),
+    );
+
+  const fetchMedia: IssueService["Service"]["fetchMedia"] = (input) =>
+    requireProject(input).pipe(
+      Effect.flatMap((project) => {
+        if (project.api.fetchMedia === undefined || project.api.isMediaUrl?.(input.url) !== true) {
+          return Effect.succeed(null);
+        }
+        return project.api
+          .fetchMedia({ url: input.url, headers: input.headers })
+          .pipe(
+            Effect.mapError((error) =>
+              error._tag === "IssueTrackerError" ? toIssueError("fetchMedia")(error) : error,
+            ),
+          );
+      }),
+    );
+
   const projectScope: IssueService["Service"]["projectScope"] = Effect.fn(
     "IssueService.projectScope",
   )(function* (projectId, select) {
@@ -1073,6 +1138,8 @@ const make = Effect.gen(function* () {
     update: interactive(traced("update", update)),
     setState: interactive(traced("setState", setState)),
     react: interactive(traced("react", react)),
+    uploadMedia: interactive(traced("uploadMedia", uploadMedia)),
+    fetchMedia,
     projectScope,
     resolveUrl,
   });

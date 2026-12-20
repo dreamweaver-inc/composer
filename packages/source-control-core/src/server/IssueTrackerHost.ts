@@ -48,6 +48,9 @@ export function asIssueTrackerAccount(
     setReaction,
     listTemplates,
     listCandidates,
+    isMediaUrl,
+    uploadMedia,
+    fetchMedia,
   } = api;
   // Every key is required here, so a method added to IssueTrackerApi fails to compile until it
   // is wrapped instead of silently running as the first account.
@@ -67,6 +70,9 @@ export function asIssueTrackerAccount(
     setReaction: setReaction && ((input) => as(setReaction(input))),
     listTemplates: listTemplates && ((input) => as(listTemplates(input))),
     listCandidates: listCandidates && ((input) => as(listCandidates(input))),
+    isMediaUrl,
+    uploadMedia: uploadMedia && ((input) => as(uploadMedia(input))),
+    fetchMedia: fetchMedia && ((input) => as(fetchMedia(input))),
   };
   return Object.fromEntries(
     Object.entries(wrapped).filter(([, value]) => value !== undefined),

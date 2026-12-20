@@ -187,7 +187,7 @@ describe("IssueDetailPanel", () => {
       <IssueDetailPanel environmentId={"env-1" as never} reference={reference} />,
     );
     const input = page.getByRole("textbox", { name: "Issue title" });
-    const editDescriptionButton = page.getByRole("button", { name: "Edit description" });
+    const description = page.getByRole("textbox", { name: "Issue description" });
     await act(() =>
       (page.getByRole("button", { name: "Edit title" }).element() as HTMLElement).click(),
     );
@@ -195,11 +195,11 @@ describe("IssueDetailPanel", () => {
     await userEvent.type(input, "Renamed issue");
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(state.update).toHaveBeenCalledOnce());
-    await act(() => (editDescriptionButton.element() as HTMLElement).focus());
+    await act(() => (description.element() as HTMLElement).focus());
 
     await act(async () => saved.resolve(AsyncResult.success(undefined)));
     await expect.element(input).not.toBeInTheDocument();
-    await expect.element(editDescriptionButton).toHaveFocus();
+    await expect.element(description).toHaveFocus();
   });
 
   it("keeps an unsent draft and its audience across issues until it posts", async () => {
