@@ -10019,6 +10019,8 @@
   "39aaa5d9fd739713": "Apagar",
   "ad422c0ee1a91555": "Cor do traço",
   "e1f48e1e3fde408a": "Não foi possível salvar o desenho. Tente novamente ou cancele.",
+  "26bc7d0a6da6a7ad": "Vincular issue do Linear",
+  "e1f56be642be4aaa": "Não foi possível criar a issue",
   "a6acbdd310cb0a6e": "Vincular uma máquina a este ambiente",
   "3b9e74970ae903b3": ["Vincular ", ["target"], " a este ambiente"],
   "6f9afd26b0a99540": "Escolher máquina…",
@@ -12985,6 +12987,7 @@
   "3d9dff14a11c4fdd": "Referenciar issue",
   "c8b3f1804f03d3a6": "Nenhuma pessoa encontrada",
   "6d1d1257c22978e4": "Nenhuma issue encontrada",
+  "5e4c6ee487b3f075": ["Criar “", ["title"], "”"],
   "1f0a29b05b1ee22d": "Formatação de texto",
   "34a14fa8cefc49a5": "Cole ou digite uma URL…",
   "2b3a6fa38b7152bc": "URL do link",
@@ -13004,6 +13007,9 @@
   "00c92148c1dabfc4": "Excluir tabela",
   "85da5e5141fa2893": "Não foi possível desvincular a issue",
   "8b025c5face1b204": "Não foi possível vincular a issue",
+  "d19fba26c3d4c74e": ["Vincular ", ["key"]],
+  "b63b93c116ffb02a": "Pesquisar no Linear por título ou ID…",
+  "814ceee97a6179a8": "Conectar o Linear nas configurações",
   "6d96e652810e6b8d": "O servidor recusou.",
   "ce21db997b2c55f4": [
     [

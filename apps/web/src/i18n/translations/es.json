@@ -9979,6 +9979,8 @@
   "39aaa5d9fd739713": "Borrar",
   "ad422c0ee1a91555": "Color del trazo",
   "e1f48e1e3fde408a": "No se pudo guardar el dibujo. Inténtalo de nuevo o cancela.",
+  "26bc7d0a6da6a7ad": "Vincular incidencia de Linear",
+  "e1f56be642be4aaa": "No se pudo crear la incidencia",
   "a6acbdd310cb0a6e": "Vincular una máquina a este entorno",
   "3b9e74970ae903b3": ["Vincular ", ["target"], " a este entorno"],
   "6f9afd26b0a99540": "Elegir máquina…",
@@ -12943,6 +12945,7 @@
   "3d9dff14a11c4fdd": "Referenciar incidencia",
   "c8b3f1804f03d3a6": "No se encontraron personas",
   "6d1d1257c22978e4": "No se encontraron incidencias",
+  "5e4c6ee487b3f075": ["Crear «", ["title"], "»"],
   "1f0a29b05b1ee22d": "Formato de texto",
   "34a14fa8cefc49a5": "Pega o escribe una URL…",
   "2b3a6fa38b7152bc": "URL del enlace",
@@ -12962,6 +12965,9 @@
   "00c92148c1dabfc4": "Eliminar tabla",
   "85da5e5141fa2893": "No se pudo desvincular la issue",
   "8b025c5face1b204": "No se pudo vincular la issue",
+  "d19fba26c3d4c74e": ["Vincular ", ["key"]],
+  "b63b93c116ffb02a": "Buscar en Linear por título o ID…",
+  "814ceee97a6179a8": "Conectar Linear en los ajustes",
   "6d96e652810e6b8d": "El servidor lo rechazó.",
   "ce21db997b2c55f4": [
     [

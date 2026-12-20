@@ -9935,6 +9935,8 @@
   "39aaa5d9fd739713": "Sudda",
   "ad422c0ee1a91555": "Streckfärg",
   "e1f48e1e3fde408a": "Teckningen kunde inte sparas. Försök igen eller avbryt.",
+  "26bc7d0a6da6a7ad": "Länka Linear-ärende",
+  "e1f56be642be4aaa": "Det gick inte att skapa ärendet",
   "a6acbdd310cb0a6e": "Länka en dator till den här miljön",
   "3b9e74970ae903b3": ["Länka ", ["target"], " till den här miljön"],
   "6f9afd26b0a99540": "Välj dator…",
@@ -12897,6 +12899,7 @@
   "3d9dff14a11c4fdd": "Hänvisa till ärende",
   "c8b3f1804f03d3a6": "Inga matchande personer",
   "6d1d1257c22978e4": "Inga matchande ärenden",
+  "5e4c6ee487b3f075": ["Skapa ”", ["title"], "”"],
   "1f0a29b05b1ee22d": "Textformatering",
   "34a14fa8cefc49a5": "Klistra in eller skriv en webbadress…",
   "2b3a6fa38b7152bc": "Länkadress",
@@ -12916,6 +12919,9 @@
   "00c92148c1dabfc4": "Ta bort tabell",
   "85da5e5141fa2893": "Kunde inte ta bort länken till ärendet",
   "8b025c5face1b204": "Kunde inte länka ärendet",
+  "d19fba26c3d4c74e": ["Länka ", ["key"]],
+  "b63b93c116ffb02a": "Sök i Linear efter titel eller ID…",
+  "814ceee97a6179a8": "Anslut Linear i inställningarna",
   "6d96e652810e6b8d": "Servern nekade.",
   "ce21db997b2c55f4": [
     [

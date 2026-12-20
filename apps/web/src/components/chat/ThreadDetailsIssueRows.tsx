@@ -1,5 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
-import { threadIssueKeyOf, type ScopedThreadRef, type ThreadIssueLink } from "@t3tools/contracts";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import {
+  threadIssueKeyOf,
+  type ProjectId,
+  type ScopedThreadRef,
+  type ThreadIssueLink,
+} from "@t3tools/contracts";
 import { formatCount } from "@t3tools/shared/usageFormat";
 import { useGT, useLocale, plural, part } from "gt-react";
 import { MessageSquareIcon } from "lucide-react";
@@ -28,6 +34,7 @@ import {
   PullRequestActorAvatar,
   PullRequestActorLabel,
 } from "../pullRequest/pullRequestPresentation";
+import { LinearIssuePicker } from "./LinearIssuePicker";
 import { ThreadDetailsControl, ThreadDetailsMoreButton } from "./ThreadDetailsControl";
 import { preloadIssueDetailPanel } from "./rightPanelSurfacePreload";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -267,13 +274,29 @@ export function ThreadDetailsIssueRows({
   );
 }
 
-// Panel parents re-render on every shell and config change; only the issue links matter here.
+// The picker belongs to a single thread, even when the panel stays open across navigation.
 export const ThreadDetailsThreadIssueRows = memo(
-  function ThreadDetailsThreadIssueRows({ threadRef }: { threadRef: ScopedThreadRef }) {
+  function ThreadDetailsThreadIssueRows({
+    threadRef,
+    projectId,
+  }: {
+    threadRef: ScopedThreadRef;
+    projectId: ProjectId;
+  }) {
     const links = useThreadIssueLinks(threadRef).filter((link) => link.tracker === "linear");
+    if (links.length === 0) {
+      return (
+        <LinearIssuePicker
+          key={scopedThreadKey(threadRef)}
+          threadRef={threadRef}
+          projectId={projectId}
+        />
+      );
+    }
     return <ThreadDetailsIssueRows links={links} threadRef={threadRef} />;
   },
   (previous, next) =>
+    previous.projectId === next.projectId &&
     previous.threadRef.environmentId === next.threadRef.environmentId &&
     previous.threadRef.threadId === next.threadRef.threadId,
 );

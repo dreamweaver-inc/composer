@@ -9824,6 +9824,8 @@
   "39aaa5d9fd739713": "Erase",
   "ad422c0ee1a91555": "Stroke color",
   "e1f48e1e3fde408a": "The drawing could not be saved. Try again or cancel.",
+  "26bc7d0a6da6a7ad": "Link Linear issue",
+  "e1f56be642be4aaa": "Could not create the issue",
   "a6acbdd310cb0a6e": "Link a machine to this environment",
   "3b9e74970ae903b3": ["Link ", ["target"], " to this environment"],
   "6f9afd26b0a99540": "Choose machine…",
@@ -12750,6 +12752,7 @@
   "3d9dff14a11c4fdd": "Reference issue",
   "c8b3f1804f03d3a6": "No matching people",
   "6d1d1257c22978e4": "No matching issues",
+  "5e4c6ee487b3f075": ["Create “", ["title"], "”"],
   "1f0a29b05b1ee22d": "Text formatting",
   "34a14fa8cefc49a5": "Paste or type a URL…",
   "2b3a6fa38b7152bc": "Link URL",
@@ -12769,6 +12772,9 @@
   "00c92148c1dabfc4": "Delete table",
   "85da5e5141fa2893": "Could not unlink the issue",
   "8b025c5face1b204": "Could not link the issue",
+  "d19fba26c3d4c74e": ["Link ", ["key"]],
+  "b63b93c116ffb02a": "Search Linear by title or ID…",
+  "814ceee97a6179a8": "Connect Linear in settings",
   "6d96e652810e6b8d": "The server refused it.",
   "ce21db997b2c55f4": [
     [

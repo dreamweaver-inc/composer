@@ -303,7 +303,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             ) : null,
           linearIssues:
             visible.linearIssues && props.isServerThread ? (
-              <ThreadDetailsThreadIssueRows threadRef={activeThreadRef} />
+              <ThreadDetailsThreadIssueRows
+                threadRef={activeThreadRef}
+                projectId={props.projectId}
+              />
             ) : null,
           repositories: show.repositories ? (
             <ThreadRepositorySections

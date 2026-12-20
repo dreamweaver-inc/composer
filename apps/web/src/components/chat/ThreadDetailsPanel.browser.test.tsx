@@ -190,6 +190,7 @@ vi.mock(import("~/state/vcs"), async (importOriginal) => {
 
 import { render } from "../../../test/render";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
 import { useRightPanelStore } from "../../rightPanelStore";
 import { PopoverCreateHandle } from "../ui/popover";
@@ -375,6 +376,10 @@ function Panel({
 }
 
 it("updates the draft base branch instead of checking out a previous worktree when forceNewWorktree is set", async () => {
+  using stack = new DisposableStack();
+  const settings = getClientSettings();
+  stack.defer(() => __setClientSettingsForTests(settings));
+  __setClientSettingsForTests({ ...settings, threadDetailsItems: { branch: true } });
   const worktreePath = "/work/repo/.t3/worktrees/prev";
   const draftId = DraftId.make("multi-model-draft");
   using fixture = setup({
@@ -444,18 +449,18 @@ it("names the Changes row's line counts in words for screen readers", async () =
   await expect.element(changes).toHaveAccessibleName(/84 additions, 2 deletions/);
 });
 
-it("lists a linked issue when the project root is not a repository", async () => {
+it("shows Linear independently of branch controls in a plain folder", async () => {
   using fixture = setup({
     workspaceRoot: "/work/plain",
     folder: "/work/plain",
     issues: [
       decodeIssueLink({
-        tracker: "jira",
-        host: "example.atlassian.net",
-        scope: "PROJ",
+        tracker: "linear",
+        host: "linear.app",
+        scope: "studio",
         key: "PROJ-7",
         projectId: "project",
-        url: "https://example.atlassian.net/browse/PROJ-7",
+        url: "https://linear.app/studio/issue/PROJ-7",
         source: "agent",
         linkedAt: "2026-12-10T00:00:00.000Z",
         displayKey: "PROJ-7",
