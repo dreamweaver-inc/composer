@@ -20,7 +20,7 @@ export function ComposerWordmark() {
       <DreamweaverMark className="size-6" aria-hidden />
       <svg
         aria-hidden
-        className="relative top-px h-5 w-auto"
+        className="relative top-0.75 h-5 w-auto"
         viewBox="44.44134078212291 -716.8918918918919 4109.793953335524 1038.8918918918919"
       >
         <path
