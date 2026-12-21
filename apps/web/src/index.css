@@ -270,6 +270,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --color-diff-deletion-foreground: var(--diff-deletion-foreground);
   --color-info-foreground: var(--info-foreground);
   --color-info: var(--info);
+  --color-meter-high: light-dark(var(--destructive), #ff6969);
+  --color-meter-watch: light-dark(var(--warning), #ffb96f);
   --color-guest: var(--guest);
   --color-guest-foreground: var(--guest-foreground);
   --color-guest-surface: var(--guest-surface);
@@ -688,106 +690,185 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   }
 }
 
+@container footer (width < 24rem) {
+  [data-composer-meters]
+    ~ [data-chat-composer-actions]
+    [data-chat-provider-model-picker]:has([data-chat-provider-model-picker-icon]) {
+    min-width: 0;
+    & [data-chat-provider-model-picker-label] {
+      display: none;
+    }
+  }
+}
+
 @utility visible-animate-spin {
   animation: var(--animate-spin);
   animation-play-state: var(--visible-animation-state, paused);
   will-change: var(--visible-animation-will-change, auto);
 }
 
-@keyframes composer-working-pulse {
+@keyframes character-hop {
   0%,
   100% {
-    opacity: 1;
-    transform: scale(1.14);
+    transform: translateY(6%) scale(1.08, 0.88);
   }
-  55%,
+  28% {
+    transform: translateY(-20%) rotate(7deg) scale(0.96, 1.05);
+  }
+  53% {
+    transform: translateY(5%) scale(1.05, 0.92);
+  }
+  76% {
+    transform: translateY(-9%) rotate(-5deg);
+  }
+}
+
+@keyframes character-sway {
+  0%,
+  100% {
+    transform: rotate(-15deg);
+  }
+  25%,
   75% {
-    opacity: 0.23;
-    transform: scale(0.86);
+    transform: translateY(-10%);
+  }
+  50% {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes character-float {
+  0%,
+  100% {
+    transform: translateY(7%) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-16%) rotate(8deg);
+  }
+}
+
+@keyframes character-rock {
+  0%,
+  100% {
+    transform: rotate(-16deg) scale(0.95);
+  }
+  50% {
+    transform: translateY(-11%) rotate(18deg) scale(1.06);
+  }
+}
+
+@keyframes character-glide {
+  0%,
+  100% {
+    transform: translate(-6%, 4%) rotate(-6deg);
+  }
+  55% {
+    transform: translate(8%, -12%) rotate(7deg);
+  }
+}
+
+@keyframes character-nod {
+  0%,
+  70%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(6%) rotate(11deg);
+  }
+  42% {
+    transform: translateY(-13%) rotate(-8deg);
+  }
+}
+
+@keyframes character-bloom {
+  0%,
+  100% {
+    transform: scale(0.88) rotate(-6deg);
+  }
+  52% {
+    transform: scale(1.08) rotate(11deg);
+  }
+}
+
+@keyframes character-turn {
+  0%,
+  10%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  45%,
+  60% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes character-tilt {
+  0%,
+  88%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  34%,
+  48% {
+    transform: rotate(15deg) translateY(-10%);
+  }
+  67% {
+    transform: rotate(4deg);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .composer-working-dots > span {
-    animation: composer-working-pulse 1200ms ease-in-out infinite;
+  [data-working-motion] {
+    /* The production minifier collapses a shorthand without a name to "none". */
+    animation-duration: 1.35s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
     animation-play-state: var(--visible-animation-state, paused);
+    will-change: var(--visible-animation-will-change, auto);
   }
-}
 
-@keyframes live-activity-focus {
-  from {
-    transform: translateX(0);
+  [data-working-motion="hop"] {
+    animation-name: character-hop;
+    transform-origin: 50% 75%;
   }
-  to {
-    transform: translateX(100%);
+
+  [data-working-motion="sway"] {
+    animation-name: character-sway;
+    transform-origin: 50% 90%;
   }
-}
 
-@keyframes live-activity-focus-counter {
-  from {
-    transform: translateX(0);
+  [data-working-motion="float"] {
+    animation-name: character-float;
+    animation-duration: 1.6s;
   }
-  to {
-    transform: translateX(-100%);
+
+  [data-working-motion="rock"] {
+    animation-name: character-rock;
   }
-}
 
-@utility live-activity-focus {
-  --live-activity-focus-width: 4.5rem;
-
-  right: auto;
-  left: calc(-1 * var(--live-activity-focus-width));
-  width: calc(100% + var(--live-activity-focus-width) + var(--live-activity-focus-width));
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    rgb(0 0 0 / 12%) 0.675rem,
-    rgb(0 0 0 / 55%) 1.575rem,
-    black 2.25rem,
-    rgb(0 0 0 / 55%) 2.925rem,
-    rgb(0 0 0 / 12%) 3.825rem,
-    transparent var(--live-activity-focus-width),
-    transparent 100%
-  );
-  -webkit-mask-repeat: no-repeat;
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    rgb(0 0 0 / 12%) 0.675rem,
-    rgb(0 0 0 / 55%) 1.575rem,
-    black 2.25rem,
-    rgb(0 0 0 / 55%) 2.925rem,
-    rgb(0 0 0 / 12%) 3.825rem,
-    transparent var(--live-activity-focus-width),
-    transparent 100%
-  );
-  mask-repeat: no-repeat;
-  animation: live-activity-focus 2.2s steps(30) infinite;
-  animation-play-state: var(--visible-animation-state, paused);
-  will-change: var(--visible-animation-will-change, auto);
-
-  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-    animation: none;
-    opacity: 0;
-    will-change: auto;
+  [data-working-motion="glide"] {
+    animation-name: character-glide;
   }
-}
 
-@utility live-activity-focus-counter {
-  width: 100%;
-  animation: live-activity-focus-counter 2.2s steps(30) infinite;
-  animation-play-state: var(--visible-animation-state, paused);
-  will-change: var(--visible-animation-will-change, auto);
-
-  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-    animation: none;
-    will-change: auto;
+  [data-working-motion="nod"] {
+    animation-name: character-nod;
   }
-}
 
-@utility live-activity-focus-aligned {
-  width: calc(100% - var(--live-activity-focus-width) - var(--live-activity-focus-width));
-  margin-inline-start: var(--live-activity-focus-width);
+  [data-working-motion="bloom"] {
+    animation-name: character-bloom;
+    animation-duration: 1.5s;
+  }
+
+  [data-working-motion="turn"] {
+    animation-name: character-turn;
+    animation-duration: 1.9s;
+  }
+
+  [data-working-motion="tilt"] {
+    animation-name: character-tilt;
+    animation-duration: 1.7s;
+  }
 }
 
 @property --assistant-citation-highlight-opacity {
@@ -2290,6 +2371,13 @@ code {
 
 .chat-markdown-file-link > [data-slot="context-chip-label"] {
   display: inline;
+}
+
+/* The 1em avatar supplies the flex baseline. Center it on the text's capitals,
+   including when Tiptap wraps the chip in its own inline flex box. */
+[data-thread-mention],
+[data-node-view-wrapper]:has([data-thread-mention]) {
+  vertical-align: calc(0.5cap - 0.5em);
 }
 
 /* File links and context chips own their color and focus ring. */

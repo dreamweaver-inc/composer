@@ -78,7 +78,7 @@ import {
   encodeComposerContextFragment,
 } from "@t3tools/shared/composerContextClipboard";
 import { newMessageId, newThreadId } from "~/lib/utils";
-import { planAdvanceToNextThread } from "../../advanceToNextThread";
+import { advanceToNextThread } from "../../advanceToNextThread";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import { readPendingWorkspaceDefault } from "../../lib/draftWorkspaceDefaults";
 import { buildThreadRouteParams } from "../../threadRoutes";
@@ -1633,12 +1633,6 @@ export function useComposerSend(input: ComposerSendInput) {
       failure = turnAttachmentsResult;
     }
 
-    // Snapshot the next thread now; starting a turn can move this thread in the list.
-    const advanceToNextThread =
-      submissionIntent === "next" && !isLocalDraftThread
-        ? (planAdvanceToNextThread(scopeThreadRef(environmentId, threadIdForSend)) ??
-          handleNewThreadInActiveProject)
-        : null;
     if (failure === null && compactBeforeSend) {
       const compactResult = await startThreadTurn({
         environmentId,
@@ -1714,7 +1708,10 @@ export function useComposerSend(input: ComposerSendInput) {
             draftId === null ? null : useComposerDraftStore.getState().getDraftSession(draftId),
           )
         : null;
-      if (backgroundThreadRef) beginBackgroundDraftSubmissionByRef(backgroundThreadRef);
+      // Hold draft promotion until the send is acknowledged and its destination is known.
+      if (sentDraftThreadRef && (backgroundThreadRef || submissionIntent === "next")) {
+        beginBackgroundDraftSubmissionByRef(sentDraftThreadRef);
+      }
       const finishProjectCheck =
         baseBranchForWorktree === undefined && !sendQueuesBehindSetup && isCurrentRouteThread()
           ? beginWorktreeSetup({ environmentId, threadId: threadIdForSend }, true)
@@ -1796,6 +1793,9 @@ export function useComposerSend(input: ComposerSendInput) {
           releaseDraftAttachments(composerAttachmentsSnapshot);
         }
         acknowledgeActiveThreadWoke();
+        if (submissionIntent === "next" && isCurrentRouteThread()) {
+          advanceToNextThread(routeThreadKey, "sent");
+        }
         // A draft still on screen finalizes once its thread route takes over.
         if (sentDraftThreadRef) {
           if (backgroundDraftOpened || currentRouteThreadKeyRef.current !== routeThreadKey) {
@@ -1821,9 +1821,8 @@ export function useComposerSend(input: ComposerSendInput) {
               },
             });
           }
-        } else if (currentRouteThreadKeyRef.current === routeThreadKey) {
-          if (submissionIntent === "background") handleNewThreadInActiveProject();
-          else advanceToNextThread?.();
+        } else if (submissionIntent === "background" && isCurrentRouteThread()) {
+          handleNewThreadInActiveProject();
         }
         void recordPromptSent(environmentId);
       }

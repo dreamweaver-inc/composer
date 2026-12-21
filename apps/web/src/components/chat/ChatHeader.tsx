@@ -27,6 +27,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { isTrailingDoubleClick } from "../Sidebar.logic";
+import { ThreadCharacter } from "../ThreadCharacter";
 import { Badge } from "../ui/badge";
 import { toastManager } from "../ui/toast";
 import { useThreadActionMenu } from "~/hooks/useThreadActionMenu";
@@ -56,6 +57,7 @@ interface ChatHeaderProps {
   activeThreadEnvironmentId: EnvironmentId;
   activeThreadId: ThreadId;
   activeThreadTitle: string;
+  characterWorking?: boolean;
   activeThreadLinkOrigin?: string | null | undefined;
   isServerThread: boolean;
   activeProject: EnvironmentProject | null;
@@ -82,6 +84,7 @@ export const ChatHeader = memo(function ChatHeader({
   activeThreadEnvironmentId,
   activeThreadId,
   activeThreadTitle,
+  characterWorking = false,
   activeThreadLinkOrigin,
   isServerThread,
   activeProject,
@@ -134,6 +137,9 @@ export const ChatHeader = memo(function ChatHeader({
       ? renaming.title
       : null;
   const isRenamingTitle = renamingTitle !== null;
+  const character = isServerThread ? (
+    <ThreadCharacter thread={activeThreadRef} working={characterWorking} />
+  ) : null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- measures the breadcrumb list DOM via ResizeObserver, a frame and font loads to collapse the parent title
   useEffect(() => {
     const list = breadcrumbContainerRef.current?.querySelector("ol");
@@ -284,7 +290,7 @@ export const ChatHeader = memo(function ChatHeader({
       ref={breadcrumbContainerRef}
       className={cn(
         "flex min-w-0 flex-1 items-center gap-2 sm:gap-3",
-        rightPanelOpen ? "pr-10" : "pr-24",
+        rightPanelOpen ? "pr-10" : "pr-32",
       )}
       onContextMenu={handleHeaderContextMenu}
     >
@@ -324,13 +330,14 @@ export const ChatHeader = memo(function ChatHeader({
             </WorkspaceBreadcrumbSeparator>
           </>
         ) : null}
-        <WorkspaceBreadcrumbItem current className="min-w-10 flex-1 text-base font-normal">
+        <WorkspaceBreadcrumbItem current className="min-w-14 flex-1 text-base font-normal">
+          {isRenamingTitle ? character : null}
           {renamingTitle !== null ? (
             <input
               autoFocus
               dir="auto"
               aria-label={gt`Thread title`}
-              className="min-w-0 flex-1 rounded-sm bg-transparent text-base font-normal text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
+              className="ms-1.5 min-w-0 flex-1 rounded-sm bg-transparent text-base font-normal text-foreground outline-none ring-1 ring-inset ring-ring/50 focus:ring-ring"
               defaultValue={renamingTitle}
               onBlur={(event) => {
                 if (renameCommittedRef.current) return;
@@ -361,7 +368,8 @@ export const ChatHeader = memo(function ChatHeader({
               }
               label={<div dir={textDirection(activeThreadTitle)}>{activeThreadTitle}</div>}
             >
-              <h2 className="min-w-0" dir={textDirection(activeThreadTitle)}>
+              {character}
+              <h2 className="ms-0.5 min-w-0" dir={textDirection(activeThreadTitle)}>
                 <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
               </h2>
               <ChevronDownIcon

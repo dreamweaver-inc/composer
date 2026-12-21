@@ -38,6 +38,12 @@ import { AdvancedSettings } from "./AdvancedSettings";
 import { PanelAnimationsPreview } from "./PanelAnimationsPreview";
 import { TypographySection } from "./TypographySettings";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
+import {
+  DEFAULT_QUEUE_CUE_MS,
+  MAX_QUEUE_CUE_MS,
+  useQueueCueDuration,
+} from "../../advanceToNextThread";
+import { CharacterStyleRow } from "./CharacterStyleRow";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
@@ -93,8 +99,17 @@ const EFFORT_DISPLAY_LABELS: Record<EffortDisplay, string | Msg> = {
   bars: msg({ context: "show effort as bars" })`Bars`,
 };
 
+function sliderStyle(ratio: number) {
+  return {
+    "--settings-slider-progress": `${ratio * 100}%`,
+    "--settings-slider-fill-offset": `${0.5 - ratio}rem`,
+  } as CSSProperties;
+}
+
 export function AppearanceSettingsPanel() {
   const searchableSetting = useSearchableSetting();
+  const [cueDuration, setCueDuration] = useQueueCueDuration();
+  const cueSetting = searchableSetting("queue-cue-duration");
   const {
     appearanceMode,
     refreshTheme,
@@ -136,24 +151,15 @@ export function AppearanceSettingsPanel() {
       : gt`Show Dev or Nightly artwork in the sidebar header.`;
   const glassOpacityRatio =
     (settings.glassOpacity - MIN_GLASS_OPACITY) / (MAX_GLASS_OPACITY - MIN_GLASS_OPACITY);
-  const glassOpacitySliderStyle = {
-    "--settings-slider-progress": `${glassOpacityRatio * 100}%`,
-    "--settings-slider-fill-offset": `${0.5 - glassOpacityRatio}rem`,
-  } as CSSProperties;
+  const glassOpacitySliderStyle = sliderStyle(glassOpacityRatio);
   const appearanceContrastRatio =
     (settings.appearanceContrast - MIN_APPEARANCE_CONTRAST) /
     (MAX_APPEARANCE_CONTRAST - MIN_APPEARANCE_CONTRAST);
-  const appearanceContrastSliderStyle = {
-    "--settings-slider-progress": `${appearanceContrastRatio * 100}%`,
-    "--settings-slider-fill-offset": `${0.5 - appearanceContrastRatio}rem`,
-  } as CSSProperties;
+  const appearanceContrastSliderStyle = sliderStyle(appearanceContrastRatio);
   const panelAnimationDurationRatio =
     (settings.panelAnimationDurationMs - MIN_PANEL_ANIMATION_DURATION_MS) /
     (MAX_PANEL_ANIMATION_DURATION_MS - MIN_PANEL_ANIMATION_DURATION_MS);
-  const panelAnimationDurationSliderStyle = {
-    "--settings-slider-progress": `${panelAnimationDurationRatio * 100}%`,
-    "--settings-slider-fill-offset": `${0.5 - panelAnimationDurationRatio}rem`,
-  } as CSSProperties;
+  const panelAnimationDurationSliderStyle = sliderStyle(panelAnimationDurationRatio);
 
   return (
     <SettingsPageContainer>
@@ -365,6 +371,43 @@ export function AppearanceSettingsPanel() {
           }
         />
         <ThreadDetailsItemsRow />
+        <CharacterStyleRow />
+        <SettingsRow
+          {...cueSetting}
+          devicePreference
+          description={gt`Show the next agent’s face and name when you advance through the queue.`}
+          resetAction={
+            cueDuration !== DEFAULT_QUEUE_CUE_MS ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset agent flash duration`}
+                onClick={() => setCueDuration(DEFAULT_QUEUE_CUE_MS)}
+              />
+            ) : undefined
+          }
+          control={
+            <div className="flex w-full items-center gap-3 sm:w-52">
+              <output
+                className="min-w-16 rounded-md bg-muted px-2 py-1 text-center font-mono text-xs font-medium tabular-nums text-foreground"
+                htmlFor="queue-cue-duration"
+              >
+                {cueDuration === 0 ? gt`Off` : `${cueDuration} ms`}
+              </output>
+              <input
+                id="queue-cue-duration"
+                aria-label={cueSetting.title}
+                aria-valuetext={cueDuration === 0 ? gt`Off` : `${cueDuration} ms`}
+                type="range"
+                className="settings-slider min-w-0 flex-1"
+                style={sliderStyle(cueDuration / MAX_QUEUE_CUE_MS)}
+                value={cueDuration}
+                min={0}
+                max={MAX_QUEUE_CUE_MS}
+                step={25}
+                onChange={(event) => setCueDuration(event.currentTarget.valueAsNumber)}
+              />
+            </div>
+          }
+        />
         <SidebarRowLayoutRow />
         <SettingsRow
           {...searchableSetting("effort-display")}

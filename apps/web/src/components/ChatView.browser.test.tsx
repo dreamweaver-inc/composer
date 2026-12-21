@@ -26,6 +26,7 @@ import { DraftId, readComposerDraftPrompt, useComposerDraftStore } from "~/compo
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { getRouter } from "~/router";
+import { waitForProject } from "~/state/entities";
 import { buildAskAboutPullRequestHandoff } from "~/components/pullRequest/pullRequestDetail.logic";
 import { writeHandoffToComposer } from "~/components/pullRequest/usePullRequestActions";
 import { openThreadPopout, threadPopoutWindow } from "~/threadPopoutStore";
@@ -325,7 +326,7 @@ it.each(["new", "existing"] as const)(
     using _uploads = acceptAttachmentUploads();
     const editor = page.getByTestId("composer-editor");
     await expect.element(editor).toBeVisible();
-    await expect.element(page.getByText("render", { exact: true }).first()).toBeVisible();
+    await waitForProject(scopeProjectRef(ENVIRONMENT_ID, PROJECT_ID));
 
     await userEvent.click(editor);
     const clipboardData = new DataTransfer();

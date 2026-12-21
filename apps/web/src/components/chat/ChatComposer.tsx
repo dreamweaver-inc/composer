@@ -1,3 +1,5 @@
+import { ComposerMeters } from "./ComposerMeters";
+import type { ThreadDetailsUsageInput } from "./ThreadDetailsUsage";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -350,6 +352,7 @@ import {
   useHasSoftwareKeyboard,
   useSoftwareKeyboardOpen,
 } from "../../hooks/useSoftwareKeyboardOpen";
+import { advanceToNextThread } from "../../advanceToNextThread";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import type { TimelineScrollKey } from "./pageScrollController";
 import { usePanelAnimationSettings } from "../../panelAnimations";
@@ -454,6 +457,7 @@ export interface ChatComposerHandle {
   isVoiceInputActive: () => boolean;
   /** Stops the running turn through the visible Stop button; false when none is mounted. */
   requestStop: () => boolean;
+  submitFromChat: (event: KeyboardEvent) => boolean;
   isCaretAtStart: () => boolean;
   compactContext: () => void;
   readSnapshot: () => {
@@ -552,6 +556,7 @@ export interface ChatComposerProps {
 
   lockedProvider: ProviderDriverKind | null;
   providerStatuses: ServerProvider[];
+  usage?: ThreadDetailsUsageInput;
   providerCatalogKnown: boolean;
   activeProjectDefaultModelSelection: ModelSelection | null | undefined;
   activeThreadModelSelection: ModelSelection | null | undefined;
@@ -2858,6 +2863,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return hasMessageToSend;
   };
 
+  // Keep the configured queue/steer mode. Command+Enter changes where a successful send lands,
+  // including when it's the primary send shortcut or the first message in a draft.
+  const shortcutDestination = (event: KeyboardEvent, intent: ComposerSubmissionIntent) =>
+    event.key === "Enter" &&
+    event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !event.shiftKey &&
+    (intent !== "background" || routeKind === "draft")
+      ? "next"
+      : intent;
+
   const submitComposerRef = useRef<
     (
       dispatchMode?: ComposerDispatchMode,
@@ -2949,6 +2966,24 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         });
       });
       return false;
+    }
+    // An empty jump must never resume a run, steer a queued message or submit a blank turn.
+    if (
+      options?.fromShortcut &&
+      submissionIntent === "next" &&
+      !activePendingProgress &&
+      !isEditingQueuedMessage &&
+      !composerSendHeld &&
+      !hasMessageToSend &&
+      !promptRef.current.trim() &&
+      !composerDraftHasUserContent(getComposerDraft(composerDraftTarget)) &&
+      !pendingDraftWork.has(attachmentTargetKey) &&
+      !hasPendingKeys(attachmentTargetKey) &&
+      countPreparingComposerImages(attachmentTargetKey) === 0
+    ) {
+      event?.preventDefault();
+      advanceToNextThread(composerDraftTargetKey, "skip");
+      return true;
     }
     if (
       (activePendingProgress?.isLastQuestion && otherQuestionVoiceActive) ||
@@ -3061,7 +3096,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           canSteer,
           activeTurnDefault: followUpBehavior,
         }),
-        intent,
+        shortcutDestination(event, intent),
       );
     },
   });
@@ -3233,7 +3268,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       readComposerSnapshot,
       applyPromptReplacement,
       submitComposer: (submitEvent, mode, intent) =>
-        submitComposer(submitEvent, mode, intent, {
+        submitComposer(submitEvent, mode, shortcutDestination(event, intent), {
           fromShortcut: true,
           ctrlEnter:
             event.key === "Enter" &&
@@ -3795,6 +3830,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   };
 
   const onComposerCommandKeyStable = useStableCallback(onComposerCommandKey);
+  const submitFromChat = useStableCallback((event: KeyboardEvent) => {
+    if (
+      voiceInputActive ||
+      activePendingProgress ||
+      isComposerApprovalState ||
+      isEditingQueuedMessage
+    )
+      return false;
+    return onComposerCommandKeyStable(event.key, event);
+  });
   const isPathQueryActiveStable = useStableCallback(
     () => resolveActiveComposerTrigger().trigger?.kind === "path",
   );
@@ -4554,6 +4599,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         trigger.click();
       },
       compactContext: compactThreadContextStable,
+      submitFromChat,
       isModelPickerOpen: () => isComposerModelPickerOpen,
       isVoiceInputActive: () => voiceInputActive,
       requestStop: () => {
@@ -4750,6 +4796,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       selectedProvider,
       selectedProviderModels,
       compactThreadContextStable,
+      submitFromChat,
       isComposerCollapsedMobile,
       routeComposerPasteStable,
     ],
@@ -5277,7 +5324,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               <div
                 data-chat-composer-footer="true"
                 className={cn(
-                  "flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2",
+                  "@container/footer flex min-w-0 flex-nowrap items-center overflow-visible px-2 pb-2",
                   pendingUserInputs.length > 0 && "pt-2",
                   showMobilePendingAnswerActions &&
                     keys.length === 0 &&
@@ -5286,6 +5333,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {props.usage &&
+                keys.length === 0 &&
+                pendingUserInputs.length === 0 &&
+                speechInput.state.phase === "idle" ? (
+                  <ComposerMeters
+                    usage={props.usage}
+                    providers={props.providerStatuses}
+                    newChat={routeKind === "draft"}
+                  />
+                ) : null}
                 {keys.length > 0 ? (
                   <Button
                     type="button"

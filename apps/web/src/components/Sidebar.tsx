@@ -143,7 +143,12 @@ import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
 import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
-import { registerAdvanceToNextThread } from "../advanceToNextThread";
+import {
+  type AdvanceReason,
+  openQueueDestination,
+  registerAdvanceToNextThread,
+  useQueueCueDuration,
+} from "../advanceToNextThread";
 import { registerSettleAndAdvance, registerSnoozeAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
 import { useClientSettings } from "../hooks/useSettings";
@@ -190,7 +195,6 @@ import {
 import type { SidebarThreadSummary } from "../types";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { ComposerIssueHeading, useComposerThreads } from "./sidebar/ComposerThreads";
-import { useThreadCharacters } from "./sidebar/ThreadCharacter";
 import { cn } from "~/lib/utils";
 import {
   buildDraftActionMenuItems,
@@ -211,6 +215,8 @@ import {
   buildBulkUnpinContextMenuItem,
   deleteSelectedThreadEntries,
   isSidebarNestedLinkClick,
+  hasUnreadSidebarTurn,
+  resolveThreadLastVisitedAt,
   isTrailingDoubleClick,
   orderItemsByPreferredIds,
   planSidebarGroupMove,
@@ -1123,7 +1129,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
   const rangeSelectTo = useThreadSelectionStore((s) => s.rangeSelectTo);
-  const acknowledgeWoke = useMarkThreadVisited();
+  const markThreadVisited = useMarkThreadVisited();
+  const markUnreadStable = useStableCallback(markThreadUnread);
   // A Settings or Usage modal keeps the thread behind it current.
   const routeTarget = useShownThreadRouteTarget().shownTarget;
   // Read matches, not location, so this agrees with the params routeTarget reads.
@@ -1608,14 +1615,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       titleLimit: 50,
     });
   const threadSearchResults = [...threadTitleResults, ...threadContentResults];
-  const threadCharacters = useThreadCharacters(
-    [...pinnedThreads, ...activeThreads, ...workingThreads].map(threadShellKey),
-    [
-      ...visibleSnoozedThreads,
-      ...renderedSettledThreads,
-      ...(isSearchingThreads ? threadSearchResults : []),
-    ].map(threadShellKey),
-  );
   // Only rows listed for their messages show one, and open find on it.
   const threadSearchMatchByKey = new Map(
     threadContentResults.flatMap((thread) => {
@@ -1680,19 +1679,31 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     return mapping;
   })();
 
-  const navigateToThread = (threadRef: ScopedThreadRef, state?: HistoryState) => {
+  const navigateToThread = useStableCallback((threadRef: ScopedThreadRef, state?: HistoryState) => {
     if (useThreadSelectionStore.getState().selectedThreadKeys.size > 0) {
       clearSelection();
     }
     if (isMobile) {
       setOpenMobile(false);
     }
+    // Reopening the current row skips the route's visit tracker.
+    const key = scopedThreadKey(threadRef);
+    if (routeThreadKey === key) {
+      const thread = readThreadShell(threadRef);
+      const visited = resolveThreadLastVisitedAt(
+        thread?.lastVisitedAt,
+        useUiStateStore.getState().threadLastVisitedAtById[key],
+      );
+      if (thread?.latestRun?.completedAt && hasUnreadSidebarTurn(thread, visited)) {
+        markThreadVisited(threadRef, thread.latestRun.completedAt);
+      }
+    }
     return router.navigate({
       to: "/$environmentId/$threadId",
       params: buildThreadRouteParams(threadRef),
       ...(state ? { state } : {}),
     });
-  };
+  });
 
   const navigateToDraft = (draftId: DraftId, state?: HistoryState) => {
     clearSelection();
@@ -1893,7 +1904,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const planForwardNavigation = (
     threadKey: string,
     coParkingKeys?: ReadonlySet<string>,
-    wrap = true,
   ): (() => void) | null => {
     if (readRouteThreadKey(router) !== threadKey) return null;
     const shell = threadByKeyRef.current.get(threadKey);
@@ -1905,18 +1915,17 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const nextCardRefs =
       currentIndex === -1
         ? []
-        : [
-            ...orderedKeys.slice(currentIndex + 1),
-            ...(wrap ? orderedKeys.slice(0, currentIndex) : []),
-          ].flatMap((key) => {
-            const thread = threadByKeyRef.current.get(key);
-            return thread &&
-              !settledKeys.has(key) &&
-              !snoozedKeys.has(key) &&
-              !coParkingKeys?.has(key)
-              ? [scopeThreadRef(thread.environmentId, thread.id)]
-              : [];
-          });
+        : [...orderedKeys.slice(currentIndex + 1), ...orderedKeys.slice(0, currentIndex)].flatMap(
+            (key) => {
+              const thread = threadByKeyRef.current.get(key);
+              return thread &&
+                !settledKeys.has(key) &&
+                !snoozedKeys.has(key) &&
+                !coParkingKeys?.has(key)
+                ? [scopeThreadRef(thread.environmentId, thread.id)]
+                : [];
+            },
+          );
     return () => {
       // Another client can delete, settle or snooze a candidate while the park is pending.
       const now = new Date().toISOString();
@@ -1978,13 +1987,82 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const attemptSettleStable = useStableCallback(attemptSettle);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this sidebar's settle handler in the module-level settleAndAdvance registry
   useEffect(() => registerSettleAndAdvance(attemptSettleStable), [attemptSettleStable]);
-  // Send-and-next stops at the end of the list (new thread) instead of wrapping to the top.
-  const planNextThreadStable = useStableCallback(
-    (threadRef: ScopedThreadRef) =>
-      planForwardNavigation(scopedThreadKey(threadRef), undefined, false) ?? (() => {}),
-  );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this sidebar's list order in the module-level advanceToNextThread registry
-  useEffect(() => registerAdvanceToNextThread(planNextThreadStable), [planNextThreadStable]);
+  const [cueDuration] = useQueueCueDuration();
+  const lastIdleJump = useRef<string | null>(null);
+  const advanceInQueue = useStableCallback((sourceKey: string, reason: AdvanceReason) => {
+    if ((readRouteThreadKey(router) ?? routeDraftIdForRows) !== sourceKey) return;
+    // Follow the same order as the rows. A terminal alone also gets a draft
+    // row, but only messages and attachments should interrupt the unread queue.
+    const { draftsByThreadKey: drafts, draftThreadsByThreadKey: sessions } =
+      useComposerDraftStore.getState();
+    const newDraft = listedDraftIds.find(
+      (id) =>
+        id !== sourceKey &&
+        sessions[id] &&
+        sessions[id]?.promotedTo == null &&
+        composerDraftHasUserContent(drafts[id]),
+    );
+    if (newDraft) {
+      lastIdleJump.current = null;
+      void navigateToDraft(newDraft);
+      return;
+    }
+    const pendingThread = orderedThreadKeys.find((key) => {
+      if (key === sourceKey || !composerDraftHasUserContent(drafts[key])) return false;
+      const section = sectionByThreadKey.get(key);
+      return section === "pinned" || section === "active" || section === "working";
+    });
+    const destination = pendingThread && threadByKey.get(pendingThread);
+    if (destination) {
+      lastIdleJump.current = null;
+      openQueueDestination(
+        scopeThreadRef(destination.environmentId, destination.id),
+        cueDuration,
+        navigateToThread,
+      );
+      return;
+    }
+    const visits = useUiStateStore.getState().threadLastVisitedAtById;
+    const now = new Date().toISOString();
+    // Skipping leaves the previous row idle. Continue below it on repeated skips and wrap once.
+    const continueBelow = reason === "skip" && lastIdleJump.current === sourceKey;
+    let passedSource = false;
+    let firstIdle: ScopedThreadRef | undefined;
+    let nextIdle: ScopedThreadRef | undefined;
+    for (const key of orderedThreadKeys) {
+      if (key === sourceKey) {
+        passedSource = true;
+        continue;
+      }
+      const section = sectionByThreadKey.get(key);
+      if (section !== "pinned" && section !== "active") continue;
+      const row = threadByKey.get(key);
+      if (!row) continue;
+      const ref = scopeThreadRef(row.environmentId, row.id);
+      const thread = readThreadShell(ref);
+      if (
+        !thread ||
+        thread.archivedAt !== null ||
+        thread.settledOverride === "settled" ||
+        effectiveSnoozed(thread, { now }) ||
+        isThreadWorking(thread)
+      )
+        continue;
+      const visited = resolveThreadLastVisitedAt(thread.lastVisitedAt, visits[key]);
+      if (hasUnreadSidebarTurn(thread, visited)) {
+        lastIdleJump.current = null;
+        openQueueDestination(ref, cueDuration, navigateToThread);
+        return;
+      }
+      if (!firstIdle) firstIdle = ref;
+      if (continueBelow && passedSource && !nextIdle) nextIdle = ref;
+    }
+    const idle = nextIdle ?? firstIdle;
+    lastIdleJump.current = idle ? scopedThreadKey(idle) : null;
+    if (idle) openQueueDestination(idle, cueDuration, navigateToThread);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- exposes the mounted sidebar's current list order to composer shortcuts
+  useEffect(() => registerAdvanceToNextThread(advanceInQueue), [advanceInQueue]);
   const settleThreads = (threadKeys: readonly string[]) => {
     const coSettlingKeys = new Set(threadKeys);
     for (const threadKey of threadKeys) {
@@ -3927,7 +4005,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         isSettled={settledThreadKeys.has(threadKey)}
                         key={threadKey}
                         thread={thread}
-                        characterIndex={threadCharacters[threadKey]}
                         project={
                           projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
                         }
@@ -4109,7 +4186,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             optimisticDrop !== null
                           }
                           thread={thread}
-                          characterIndex={threadCharacters[threadKey]}
                           variant={rowVariant}
                           lastInGroup={
                             outline?.collapsed === true || outline?.members.at(-1) === thread
@@ -4188,7 +4264,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             providerEntriesByEnvironment.get(thread.environmentId) ??
                             EMPTY_PROVIDER_ENTRIES
                           }
-                          timestampFormat={timestampFormat}
                           onThreadClick={handleThreadClickStable}
                           onThreadActivate={navigateToThread}
                           onStartRename={startThreadRename}
@@ -4201,10 +4276,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onSettle={attemptSettleStable}
                           onActionSweepStart={startActionSweep}
                           onUnsettle={attemptUnsettle}
-                          onSnooze={attemptSnooze}
+                          onMarkUnread={markUnreadStable}
                           onUnsnooze={attemptUnsnooze}
                           onUnpin={attemptUnpin}
-                          onAcknowledgeWoke={acknowledgeWoke}
                           onFileDropThreads={handleFileDrop}
                         />
                       );

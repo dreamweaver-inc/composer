@@ -2,23 +2,21 @@ import { useAtomValue } from "@effect/atom-react";
 import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { ThreadContextRecord, ProjectId } from "@t3tools/contracts";
+import type { ThreadContextRecord, ProjectId, ScopedThreadRef } from "@t3tools/contracts";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { MessagesSquareIcon } from "lucide-react";
 import { useGT } from "gt-react";
 
 import { useClientSettings } from "~/hooks/useSettings";
 import { useProjectIconFallbacks } from "~/state/projects";
 import { useOwnerWindow } from "~/lib/ownerWindow";
 import { resolveThreadOpenRoute } from "~/lib/sideChatPane";
-import { textDirection } from "~/textDirection";
 import { buildThreadRouteParams } from "~/threadRoutes";
 import { readThreadShell, useProject } from "~/state/entities";
 import { orchestrationEnvironment } from "~/state/orchestration";
 import { useEnvironmentQuery } from "~/state/query";
 import { environmentThreadShells } from "~/state/threads";
-import { ContextChip, ContextChipLabel } from "./ContextChip";
-import { ProjectFavicon } from "./ProjectFavicon";
+import { ContextChip } from "./ContextChip";
+import { ThreadCharacter } from "./ThreadCharacter";
 import { ThreadChipHoverCard } from "./ThreadChipHoverCard";
 import { ThreadHoverCardPopup } from "./ThreadHoverCard";
 import { Tooltip, TooltipTrigger } from "./ui/tooltip";
@@ -27,6 +25,43 @@ const selectShellTitle = (shell: EnvironmentThreadShell | null) =>
   shell === null ? null : shell.title.trim();
 const selectShellProjectId = (shell: EnvironmentThreadShell | null) =>
   shell === null ? null : shell.projectId;
+
+const glyphs = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const maxNameLength = 12;
+
+// Leave the full title on the link, clipboard and hover card. Only the visual
+// label is abbreviated, without splitting a combining mark or an emoji.
+function shortName(title: string) {
+  let count = 0;
+  let end = 0;
+  for (const { index } of glyphs.segment(title)) {
+    if (count === maxNameLength - 1) end = index;
+    if (count === maxNameLength) return title.slice(0, end).trimEnd() + "…";
+    count++;
+  }
+  return title;
+}
+
+export function ThreadMentionContent({
+  thread,
+  title,
+}: {
+  thread: ScopedThreadRef;
+  title: string;
+}) {
+  return (
+    <>
+      <ThreadCharacter thread={thread} size="chip" />
+      <span
+        dir="auto"
+        data-slot="context-chip-label"
+        className="min-w-0 truncate text-xs leading-none"
+      >
+        {shortName(title)}
+      </span>
+    </>
+  );
+}
 
 export function ThreadContextChip(props: {
   record: Pick<ThreadContextRecord, "environmentId" | "threadId" | "title">;
@@ -85,18 +120,8 @@ export function ThreadContextChip(props: {
             }
             aria-label={gt`Thread, ${{ title }}`}
             data-markdown-copy={props.copyMarkdown}
-            className="no-underline"
           >
-            {project ? (
-              <ProjectFavicon
-                project={project}
-                fallbackProjects={iconFallbacks}
-                className="size-[1em] self-center"
-              />
-            ) : (
-              <MessagesSquareIcon />
-            )}
-            <ContextChipLabel dir={textDirection(title)}>{title}</ContextChipLabel>
+            <ThreadMentionContent thread={threadRef} title={title} />
           </ContextChip>
         }
       />

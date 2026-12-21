@@ -97,6 +97,7 @@ case "${1:-status}" in
   verify) vp run check:changed "$revision" ;;
   build) build_mac ;;
   install) build_mac; install_mac ;;
+  frontend) exec /bin/bash scripts/composer-frontend.sh setup ;;
   update)
     require_clean
     git fetch --no-tags origin refs/heads/composer
@@ -104,5 +105,5 @@ case "${1:-status}" in
     vp install --frozen-lockfile
     exec bash scripts/composer.sh install
     ;;
-  *) fail "Use vp run composer status, sync, verify, build, install or update." ;;
+  *) fail "Use vp run composer status, sync, verify, build, install, frontend or update." ;;
 esac

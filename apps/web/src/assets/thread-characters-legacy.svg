@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 160 160">
+  <g transform="translate(0 0)">
+    <radialGradient id="Sprout" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#d1ffd1"/>
+      <stop offset=".48" stop-color="#83ecb2"/>
+      <stop offset="1" stop-color="#22ae81"/>
+    </radialGradient>
+    <path fill="url(#Sprout)" fill-rule="evenodd" d="M18 16C7 16 2 11 2 3Q2 1 4 1C14 1 19 6 20 12C21 5 27 1 36 1Q38 1 38 3C38 12 31 16 23 16C32 16 35 21 35 27Q35 38 20 38Q5 38 5 27C5 21 9 16 18 16Z"/>
+    <g transform="translate(21 26) rotate(0)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(40 0)">
+    <radialGradient id="Arch" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#f4ceff"/>
+      <stop offset=".48" stop-color="#b19aff"/>
+      <stop offset="1" stop-color="#8051e9"/>
+    </radialGradient>
+    <path fill="url(#Arch)" fill-rule="evenodd" d="M2 21Q2 3 20 3Q38 3 38 21V34Q38 37 35 37H27Q24 37 24 34V29Q24 25 20 25Q16 25 16 29V34Q16 37 13 37H5Q2 37 2 34Z"/>
+    <g transform="translate(18 15) rotate(-9)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(80 0)">
+    <radialGradient id="Flare" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#ffccb3"/>
+      <stop offset=".48" stop-color="#ff8067"/>
+      <stop offset="1" stop-color="#fa3e54"/>
+    </radialGradient>
+    <path fill="url(#Flare)" fill-rule="evenodd" d="M17 3Q20 -2 23 3L25 9L31 6Q36 4 34 10L32 15L38 17Q42 20 38 23L32 25L34 31Q36 36 30 34L25 32L23 38Q20 42 17 38L15 32L9 34Q4 36 6 30L8 25L2 23Q-2 20 2 17L8 15L6 9Q4 4 10 6L15 8Z"/>
+    <g transform="translate(21 20) rotate(9)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(120 0)">
+    <radialGradient id="Bolt" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#fff8b3"/>
+      <stop offset=".48" stop-color="#ffe264"/>
+      <stop offset="1" stop-color="#ed9c29"/>
+    </radialGradient>
+    <path fill="url(#Bolt)" fill-rule="evenodd" d="M18 3Q19 2 21 2H33Q37 2 34 6L26 16H33Q39 16 35 21L15 38Q10 41 12 36L15 26H6Q1 26 4 21Z"/>
+    <g transform="translate(18 18) rotate(0)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(0 40)">
+    <radialGradient id="Bow" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#ffdaef"/>
+      <stop offset=".48" stop-color="#ff91c5"/>
+      <stop offset="1" stop-color="#e04f98"/>
+    </radialGradient>
+    <path fill="url(#Bow)" fill-rule="evenodd" d="M3 11Q3 3 10 6L20 12L30 6Q37 3 37 11V29Q37 37 30 34L20 28L10 34Q3 37 3 29Z"/>
+    <g transform="translate(20 20) rotate(-7)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(40 40)">
+    <radialGradient id="Tide" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#afffe6"/>
+      <stop offset=".48" stop-color="#53d6ca"/>
+      <stop offset="1" stop-color="#00a592"/>
+    </radialGradient>
+    <path fill="url(#Tide)" fill-rule="evenodd" d="M2 29C2 14 12 4 28 4Q34 4 30 9C21 19 31 24 36 19Q40 15 39 22Q37 36 19 36H9Q2 36 2 29Z"/>
+    <g transform="translate(16 23) rotate(8)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(80 40)">
+    <radialGradient id="Crown" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#f4ffb7"/>
+      <stop offset=".48" stop-color="#c8e75f"/>
+      <stop offset="1" stop-color="#8bbb32"/>
+    </radialGradient>
+    <path fill="url(#Crown)" fill-rule="evenodd" d="M4 31L1 11Q0 6 5 9L12 14L17 5Q20 0 23 5L28 14L35 9Q40 6 39 11L36 31Q36 36 31 36H9Q4 36 4 31Z"/>
+    <g transform="translate(19 23) rotate(-6)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(120 40)">
+    <radialGradient id="Pebble" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#fff0c7"/>
+      <stop offset=".48" stop-color="#ffc185"/>
+      <stop offset="1" stop-color="#ff7c38"/>
+    </radialGradient>
+    <path fill="url(#Pebble)" fill-rule="evenodd" d="M5 30C0 25 1 14 7 9C14 2 26 1 33 9Q39 15 35 20Q42 29 33 34C26 38 11 37 5 30Z"/>
+    <g transform="translate(24 20) rotate(12)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(0 80)">
+    <radialGradient id="Cloud" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#fffefa"/>
+      <stop offset=".48" stop-color="#e9e6da"/>
+      <stop offset="1" stop-color="#afa9a4"/>
+    </radialGradient>
+    <path fill="url(#Cloud)" fill-rule="evenodd" d="M3 25Q3 16 7 16C7 2 18 0 22 13C30 4 37 9 36 21C40 30 34 35 27 35H11Q3 35 3 25Z"/>
+    <g transform="translate(20 24) rotate(0)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(40 80)">
+    <radialGradient id="Step" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#f7c8ff"/>
+      <stop offset=".48" stop-color="#c98fe2"/>
+      <stop offset="1" stop-color="#9551c6"/>
+    </radialGradient>
+    <path fill="url(#Step)" fill-rule="evenodd" d="M3 25Q3 22 6 22H12V15Q12 12 15 12H21V6Q21 3 24 3H34Q37 3 37 6V34Q37 37 34 37H6Q3 37 3 34Z"/>
+    <g transform="translate(24 24) rotate(0)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(80 80)">
+    <radialGradient id="Drop" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#edfcd9"/>
+      <stop offset=".48" stop-color="#99ded9"/>
+      <stop offset="1" stop-color="#4ab6ab"/>
+    </radialGradient>
+    <path fill="url(#Drop)" fill-rule="evenodd" d="M8 12L23 2Q28 -1 29 5L35 22C38 33 27 39 18 38C3 37 -3 20 8 12Z"/>
+    <g transform="translate(17 24) rotate(-14)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(120 80)">
+    <radialGradient id="Spin" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#ffdbc6"/>
+      <stop offset=".48" stop-color="#f19991"/>
+      <stop offset="1" stop-color="#db5476"/>
+    </radialGradient>
+    <path fill="url(#Spin)" fill-rule="evenodd" transform="rotate(-16 20 20)" d="M14 2H26Q30 2 30 6V11H35Q39 11 39 15V25Q39 29 35 29H30V34Q30 38 26 38H14Q10 38 10 34V29H5Q1 29 1 25V15Q1 11 5 11H10V6Q10 2 14 2Z"/>
+    <g transform="translate(20 20) rotate(-16)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(0 120)">
+    <radialGradient id="Saturn" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#fff1de"/>
+      <stop offset=".48" stop-color="#eea5d5"/>
+      <stop offset="1" stop-color="#df6fbb"/>
+    </radialGradient>
+    <path fill="url(#Saturn)" fill-rule="evenodd" d="M9 22C5 11 10 3 20 3C32 3 36 12 31 23L37 25Q42 29 37 31C25 35 15 36 3 33Q-2 30 3 27Z"/>
+    <g transform="translate(19 16) rotate(8)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(40 120)">
+    <radialGradient id="Petal" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#f9ffd7"/>
+      <stop offset=".48" stop-color="#9edc71"/>
+      <stop offset="1" stop-color="#58aa64"/>
+    </radialGradient>
+    <path fill="url(#Petal)" fill-rule="evenodd" d="M4 33C-1 20 6 6 32 2Q37 1 37 6C38 29 27 39 9 36L16 28L15 26L6 34Z"/>
+    <g transform="translate(23 18) rotate(13)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(80 120)">
+    <radialGradient id="Loop" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#fff8de"/>
+      <stop offset=".48" stop-color="#ebc47d"/>
+      <stop offset="1" stop-color="#da8756"/>
+    </radialGradient>
+    <path fill="url(#Loop)" fill-rule="evenodd" d="M20 2A18 18 0 1 1 19.99 2ZM20 21A5 5 0 1 0 20.01 21Z"/>
+    <g transform="translate(20 12) rotate(-8)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+  <g transform="translate(120 120)">
+    <radialGradient id="Sail" cx=".28" cy=".12" r=".90">
+      <stop stop-color="#fff5f6"/>
+      <stop offset=".48" stop-color="#e0cbff"/>
+      <stop offset="1" stop-color="#a680e8"/>
+    </radialGradient>
+    <path fill="url(#Sail)" fill-rule="evenodd" d="M6 11L30 2Q34 1 35 5L38 27Q39 31 34 32L10 38Q6 39 5 34L3 16Q3 12 6 11Z"/>
+    <g transform="translate(20 20) rotate(-11)">
+      <ellipse cx="-4.1" rx="2.1" ry="3.75"/>
+      <ellipse cx="4.1" rx="2.1" ry="3.75"/>
+    </g>
+  </g>
+</svg>

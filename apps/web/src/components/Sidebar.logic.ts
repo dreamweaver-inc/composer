@@ -4,11 +4,15 @@ import {
   resolveThreadConnectionStatus,
   resolveThreadWorkingStartedAt,
 } from "@t3tools/client-runtime/state/models";
+import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import { isShownUnderParent } from "@t3tools/client-runtime/state/threads";
 import { type ThreadListSection } from "@t3tools/client-runtime/state/thread-list";
 import {
   hasUnseenCompletion,
   resolveThreadListStatus,
+  resolveThreadListRowStatus,
+  threadAttentionKind,
+  type ThreadListRowStatusInput,
   type ThreadListStatusInput,
   waitsOnlyOnUserAction,
 } from "@t3tools/client-runtime/state/thread-status";
@@ -1019,6 +1023,16 @@ export function resolveThreadLastVisitedAt(
   return serverLastVisitedAt ?? undefined;
 }
 
+// The sidebar tracks every finished turn, including one completed before the first visit.
+// Only the run dates the result. Renames and other shell updates must not mark it unread.
+export function hasUnreadSidebarTurn(
+  thread: Pick<SidebarThreadSummary, "latestRun">,
+  lastVisitedAt: string | undefined,
+): boolean {
+  const finished = toSortableTimestamp(thread.latestRun?.completedAt ?? undefined);
+  return finished !== null && finished > (toSortableTimestamp(lastVisitedAt) ?? -Infinity);
+}
+
 // Suppress trailing double-click navigation; keyboard and synthetic clicks use detail 0.
 export function isTrailingDoubleClick(detail: number): boolean {
   return detail > 1;
@@ -1265,6 +1279,36 @@ export function resolveWorkingStartedAt(
   return resolveThreadWorkingStartedAt(thread);
 }
 
+function hasPlanReadyForReview(thread: ThreadStatusInput) {
+  return (
+    thread.interactionMode === "plan" &&
+    thread.hasActionableProposedPlan &&
+    !thread.remoteWorking &&
+    thread.runtime?.status !== "running" &&
+    thread.latestRun?.status === "completed" &&
+    isLatestRunSettled(thread.latestRun, thread.runtime) &&
+    !backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? [])
+  );
+}
+
+export function sidebarRowStatus(
+  thread: ThreadListRowStatusInput &
+    Pick<SidebarThreadSummary, "interactionMode" | "hasActionableProposedPlan">,
+) {
+  const status = resolveThreadListRowStatus(thread);
+  return (status === "ready" || status === "waiting") && hasPlanReadyForReview(thread)
+    ? "action"
+    : status;
+}
+
+// The Working shelf includes agents waiting on background work and other threads.
+export function isThreadCharacterWorking(
+  thread: SidebarThreadSummary,
+  attention = threadAttentionKind(sidebarRowStatus(thread)),
+) {
+  return attention === null && isThreadWorking(thread);
+}
+
 export function resolveThreadStatusPill(input: {
   thread: ThreadStatusInput;
 }): ThreadStatusPill | null {
@@ -1358,12 +1402,7 @@ export function resolveThreadStatusPill(input: {
 
   if (backgroundWorkHoldsCompletion(thread.pendingBackgroundTasks ?? [])) return waiting;
 
-  const hasPlanReadyPrompt =
-    !thread.hasPendingUserInput &&
-    thread.interactionMode === "plan" &&
-    isLatestRunSettled(thread.latestRun, thread.runtime) &&
-    thread.hasActionableProposedPlan;
-  if (hasPlanReadyPrompt) {
+  if (hasPlanReadyForReview(thread)) {
     return {
       label: msg("Plan Ready"),
       colorClass: "text-violet-600 dark:text-violet-300/90",

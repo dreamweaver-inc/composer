@@ -4,7 +4,6 @@ import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { Atom } from "effect/reactivity";
 import { useGT, useMessages } from "gt-react";
-import { MessagesSquareIcon } from "lucide-react";
 import {
   formatHostedThreadLink,
   guessThreadLinkRef,
@@ -23,10 +22,10 @@ import { useLinkedEnvironments } from "../../state/peerLinks";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import { environmentThreadShells } from "../../state/threads";
-import { ContextChip, ContextChipLabel } from "../ContextChip";
+import { ContextChip } from "../ContextChip";
 import { UnresolvedChip } from "../contextChipParts";
-import { ThreadContextChip } from "../ThreadContextChip";
-import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ThreadContextChip, ThreadMentionContent } from "../ThreadContextChip";
+import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 
 const NO_THREAD_SHELL = Atom.make<EnvironmentThreadShell | null>(null);
 const selectShellTitle = (shell: EnvironmentThreadShell | null) =>
@@ -107,7 +106,9 @@ export function MarkdownThreadLink(props: {
     const knownTitle = props.label ?? written?.title ?? null;
     const title = knownTitle ?? gt`Thread on ${{ label: linkedLabel }}`;
     return (
-      <SharedTooltipTrigger
+      <ThreadHoverCardTrigger
+        side="top"
+        align="center"
         render={
           <ContextChip
             kind="thread"
@@ -135,11 +136,14 @@ export function MarkdownThreadLink(props: {
             aria-label={gt`Thread, ${{ title }}`}
             data-markdown-copy={formatHostedThreadLink(writtenRef, title, configuredHostedAppUrl())}
           >
-            <MessagesSquareIcon />
-            <ContextChipLabel>{title}</ContextChipLabel>
+            <ThreadMentionContent thread={writtenRef} title={title} />
           </ContextChip>
         }
-        label={gt`Read the thread on ${{ label: linkedLabel }}`}
+        card={
+          <ThreadHoverCard
+            title={title}
+          >{gt`Read the thread on ${{ label: linkedLabel }}`}</ThreadHoverCard>
+        }
       />
     );
   }

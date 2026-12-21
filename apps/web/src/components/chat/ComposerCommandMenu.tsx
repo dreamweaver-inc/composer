@@ -1,3 +1,4 @@
+import { ThreadCharacter } from "../ThreadCharacter";
 import { formatProviderSkillDisplayName } from "@t3tools/shared/inlineSkills";
 import type { ComposerPathSearchTarget } from "@t3tools/client-runtime/state/threads";
 import {
@@ -18,7 +19,6 @@ import {
 import {
   BlocksIcon,
   FolderIcon,
-  MessagesSquareIcon,
   PackageIcon,
   SettingsIcon,
   UserRoundIcon,
@@ -349,7 +349,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
         />
       ) : null}
       {props.item.type === "thread" ? (
-        <MessagesSquareIcon aria-hidden="true" className="size-4 shrink-0 text-secondary-label" />
+        <ThreadCharacter thread={props.item.thread} size="mention" />
       ) : null}
       {props.item.type === "environment" ? (
         <EnvironmentMachineIcon

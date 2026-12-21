@@ -75,6 +75,27 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </Badge>
         </div>
       ) : null}
+      {isElectron &&
+      import.meta.env.VITE_COMPOSER_BUILD &&
+      window.desktopBridge?.getClientPlatform() === "darwin" ? (
+        <SharedTooltipTrigger
+          side="bottom"
+          label={import.meta.env.VITE_COMPOSER_BUILD}
+          render={
+            <span
+              data-composer-version=""
+              className={cn(
+                "relative z-10 ms-auto hidden min-w-0 truncate font-mono text-2xs [-webkit-app-region:no-drag] md:block",
+                backdropVariant
+                  ? "rounded-md bg-black/30 px-1.5 py-0.5 text-white"
+                  : "text-muted-foreground",
+              )}
+            />
+          }
+        >
+          {import.meta.env.VITE_COMPOSER_VERSION}
+        </SharedTooltipTrigger>
+      ) : null}
     </div>
   );
 });

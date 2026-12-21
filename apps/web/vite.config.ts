@@ -46,6 +46,26 @@ const configuredClerkCliOAuthClientId = repoEnv.VITE_CLERK_CLI_OAUTH_CLIENT_ID?.
 const configuredRelayTracingUrl = repoEnv.VITE_RELAY_OTLP_TRACES_URL?.trim() || "";
 const configuredRelayTracingDataset = repoEnv.VITE_RELAY_OTLP_TRACES_DATASET?.trim() || "";
 const configuredRelayTracingToken = repoEnv.VITE_RELAY_OTLP_TRACES_TOKEN?.trim() || "";
+// Stamp a private build once, so every window shows the same Pacific build minute.
+function composerVersion() {
+  if (!process.env.VITE_COMPOSER_BUILD) return "";
+  const stamp = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    year: "2-digit",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const fields = Object.fromEntries(stamp.map(({ type, value }) => [type, value]));
+  const origin = (process.env.COMPOSER_BUILD_ORIGIN || process.env.USER || "")
+    .trim()
+    .toLowerCase()
+    .match(/^[a-z]/)?.[0];
+  return `v${fields.year}${fields.month}${fields.day}.${fields.hour}${fields.minute}${origin ? "-" + origin : ""}`;
+}
+
 const configuredHostedAppChannel = process.env.VITE_HOSTED_APP_CHANNEL?.trim() || "";
 const configuredReleaseChannel =
   process.env.T3CODE_BUILT_DEV === "1" ? "dev" : process.env.VITE_RELEASE_CHANNEL?.trim() || "";
@@ -483,6 +503,7 @@ export default defineConfig(({ command, mode }) => {
         configuredDesktopUpdateRepository,
       ),
       "import.meta.env.VITE_RELEASE_CHANNEL": JSON.stringify(configuredReleaseChannel),
+      "import.meta.env.VITE_COMPOSER_VERSION": JSON.stringify(composerVersion()),
       "import.meta.env.APP_VERSION": JSON.stringify(configuredAppVersion),
     },
     resolve: {
