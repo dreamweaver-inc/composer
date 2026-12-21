@@ -15,6 +15,7 @@ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { lazy, Suspense } from "react";
 import { LinkedThreadPane } from "./LinkedThreadPane";
 import SideThreadPane from "./SideThreadPane";
+import { LinearBoardPanel } from "./LinearBoardPanel";
 import { ThreadSubagentsPanel } from "./ThreadSubagentsPanel";
 import type { ComposerImageAttachment, DraftId } from "../../composerDraftStore";
 import type { ShortcutMatchContext } from "../../keybindings";
@@ -264,6 +265,8 @@ export function RightPanelSurfaceContent(props: {
           <ThreadPullRequestsPanel threadRef={threadRef} />
         </Suspense>
       );
+    case "messenger":
+      return visible ? <LinearBoardPanel threadRef={threadRef} /> : null;
     case "subagents":
       return <ThreadSubagentsPanel key={scopedThreadKey(threadRef)} threadRef={threadRef} />;
     case "thread":

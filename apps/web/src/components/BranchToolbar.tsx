@@ -168,6 +168,7 @@ interface BranchToolbarProps {
   composerTarget?: ComposerThreadTarget | undefined;
   /** Shown at the end of the composer strip, such as the new thread's permissions. */
   trailing?: ReactNode;
+  projectPicker?: ReactNode;
   availableEnvironments?: readonly EnvironmentOption[];
   onEnvironmentChange?: (environmentId: EnvironmentId) => void;
 }
@@ -760,6 +761,7 @@ export const BranchToolbar = memo(function BranchToolbar({
   availableEnvironments,
   onEnvironmentChange,
   trailing,
+  projectPicker,
 }: BranchToolbarProps) {
   const m = useMessages();
   const branchSelectorRef = useRef<BranchToolbarBranchSelectorHandle>(null);
@@ -926,7 +928,7 @@ export const BranchToolbar = memo(function BranchToolbar({
           className={cn(
             "min-h-7 min-w-10 items-center gap-1 sm:min-h-6",
             showGitControls ? "hidden @xl/composer-surface:flex" : "flex",
-            "flex-1",
+            !projectPicker && "flex-1",
           )}
         >
           {showEnvironmentIndicator && availableEnvironments && (
@@ -964,6 +966,9 @@ export const BranchToolbar = memo(function BranchToolbar({
         </div>
       ) : null}
 
+      {projectPicker ? (
+        <div className="flex min-w-12 flex-1 items-center">{projectPicker}</div>
+      ) : null}
       {offersRepositoryChoice ? (
         <WorktreeRepositoriesControl
           project={activeProject}

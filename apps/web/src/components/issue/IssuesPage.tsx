@@ -1,14 +1,10 @@
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { usePagedIssues } from "./usePagedIssues";
+import { useAtomValue } from "@effect/atom-react";
 import {
-  applyIssueContinuations,
   groupIssues,
-  holdIssuePages,
-  issueCursorsForHost,
   issueMoreFailureForHost,
   issueFilterScopes,
   issueTrackerKey,
-  createIssuePageRereader,
-  type HeldIssuePage,
 } from "@t3tools/client-runtime/issue-list";
 import { issueTrackerDetailText } from "@t3tools/client-runtime/state/issue-trackers";
 import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
@@ -16,7 +12,6 @@ import { leftOutEnvironmentIds } from "@t3tools/client-runtime/state/workspace";
 import type {
   EnvironmentId,
   IssueInvolvement,
-  IssueListCursors,
   IssueListInput,
   IssueListSort,
   IssueListState,
@@ -37,17 +32,8 @@ import {
   UserCheckIcon,
   UsersIcon,
 } from "lucide-react";
-import { Atom } from "effect/reactivity";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
-import {
-  Fragment,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Fragment, useEffect, useEffectEvent, useRef, type ReactNode } from "react";
 
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { IssueDetailPanel } from "~/components/issue/IssueDetailPanel";
@@ -99,7 +85,6 @@ import { SidebarInset } from "~/components/ui/sidebar";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { isElectron } from "~/env";
 import { useActiveCopyReferenceReader } from "~/hooks/useActiveCopyReferenceTarget";
-import { useLiveRefresh } from "~/hooks/useLiveRefresh";
 import { copyActiveReference } from "~/lib/copyThreadReference";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "~/keybindings";
 import { isRightPanelShortcutBlockedByContextMenu } from "~/shortcuts/rightPanelShortcuts";
@@ -115,11 +100,8 @@ import {
   type PullRequestSurface,
   type RightPanelSurface,
 } from "~/rightPanelStore";
-import { useAtomCommand } from "~/state/use-atom-command";
-import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useProjects } from "~/state/entities";
 import { useEnvironments, useIssuesSupported } from "~/state/environments";
-import { issueEnvironment, useIssueList } from "~/state/issues";
 import { environmentSummaries } from "~/state/presentation";
 import { useDebouncedValue } from "~/state/queries";
 import { primaryServerKeybindingsAtom } from "~/state/server";
@@ -263,70 +245,7 @@ export function IssuesPage() {
     connections.filter((connection) => targetIds.has(connection.environmentId)),
   );
   const targets = eligibleTargets.filter((target) => !leftOut.has(target.environmentId));
-  const list = useIssueList(targets);
-  // Refreshing a list still loading would cancel it and start over, losing the scopes already read.
-  useLiveRefresh(
-    () => {
-      if (!list.isPending) list.reload();
-    },
-    { key: JSON.stringify(targets) },
-  );
-
-  const [pagesAtom] = useState(() =>
-    Atom.make<ReadonlyMap<EnvironmentId, HeldIssuePage>>(new Map()),
-  );
-  const [pages, setPages] = useAtom(pagesAtom);
-  // A peer joining or leaving does not change the pages loaded for this machine.
-  const keys = new Map(
-    targets.map(({ environmentId, input }) => [environmentId, JSON.stringify(input)] as const),
-  );
-  const held = holdIssuePages(list.answers, pages, keys);
-  const activeList = useRef<{ keys: typeof keys; readAnswers: typeof list.readAnswers } | null>(
-    null,
-  );
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Read the mounted targets and their latest answers when a continuation settles.
-  useLayoutEffect(() => {
-    activeList.current = { keys, readAnswers: list.readAnswers };
-    return () => {
-      activeList.current = null;
-    };
-  });
-  const loadPage = useAtomCommand(issueEnvironment.listPage, { reportFailure: false });
-  const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
-    const input = targets.find((target) => target.environmentId === environmentId)?.input;
-    if (!input) return { failure: resolve(msg("The next page failed.")) };
-    const result = await loadPage({ environmentId, input: { ...input, cursors } });
-    if (result._tag !== "Failure") return result.value;
-    const failure = squashAtomCommandFailure(result);
-    return {
-      failure: failure instanceof Error ? failure.message : resolve(msg("The next page failed.")),
-    };
-  };
-  const [rereadPages] = useState(createIssuePageRereader);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A refreshed first page reads the pages "Load more" had reached again from the server, so they show what changed.
-  useEffect(() => {
-    rereadPages(held, readPage, (environmentId, next) =>
-      setPages((current) => new Map(current).set(environmentId, next)),
-    );
-  });
-  const [loadingMore, setLoadingMore] = useState<string | null>(null);
-  // One tracker group's button carries on that tracker's scopes only.
-  const loadMore = async (environmentId: EnvironmentId, host: string) => {
-    const page = held.get(environmentId);
-    const cursors = page ? issueCursorsForHost(page.nextCursors, host) : {};
-    if (!page || page.rereading || Object.keys(cursors).length === 0 || loadingMore !== null)
-      return;
-    setLoadingMore(`${environmentId} ${host}`);
-    const result = await readPage(environmentId, cursors);
-    setLoadingMore(null);
-    const active = activeList.current;
-    if (active?.keys.get(environmentId) !== page.list) return;
-    setPages((current) =>
-      applyIssueContinuations(current, active.readAnswers(), active.keys, [
-        { environmentId, page, result, cursors },
-      ]),
-    );
-  };
+  const { list, held, loadingMore, loadMore } = usePagedIssues(targets);
 
   // Rows grouped per tracker account, so a tracker that cannot be read says so where its rows
   // would be, and each tracker's rows carry on from their own cursors.

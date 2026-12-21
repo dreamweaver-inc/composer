@@ -33,7 +33,6 @@ import {
 } from "../../composerDraftStore";
 import {
   draftPenClassName,
-  draftSurfaceClassName,
   JUMP_HINT_SLOT_CLASS_NAME,
   JumpHintBadge,
   sidebarCardHeightRem,
@@ -223,7 +222,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
     onDiscard(draftId);
   };
   return (
-    <li className="list-none py-0.5">
+    <li className="list-none">
       <div
         role="button"
         tabIndex={0}
@@ -232,10 +231,10 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
         aria-current={accessibility.current}
         data-testid="sidebar-draft-row"
         className={cn(
-          "group/sidebar-row relative w-full cursor-pointer overflow-hidden rounded-md text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          props.isActive
-            ? "bg-sidebar-row-active forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2"
-            : draftSurfaceClassName,
+          "group/sidebar-row @container/row relative w-full cursor-pointer overflow-hidden rounded-md text-left text-sidebar-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "bg-transparent hover:bg-sidebar-row-hover",
+          props.isActive &&
+            "forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
           isFileDragOver && "ring-1 ring-inset ring-primary/70",
         )}
         {...fileDropHandlers}
@@ -245,13 +244,22 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
       >
         <div
           className={cn(
-            "relative z-10 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
-            props.cardHeight && "h-(--sidebar-card-height)",
+            "relative z-10",
+            props.cardHeight
+              ? "h-(--sidebar-card-height) px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)"
+              : "flex h-9 items-center px-(--sidebar-row-content-inset) @max-[16rem]/row:px-1.5",
           )}
           style={{ "--sidebar-card-height": props.cardHeight } as CSSProperties}
         >
-          <div className="flex h-5 min-w-0 items-center gap-1.5">
-            <SquarePenIcon aria-hidden className={draftPenClassName} />
+          <div
+            className={cn(
+              "flex h-5 w-full min-w-0 items-center",
+              props.cardHeight ? "gap-1.5" : "gap-2 @max-[19rem]/row:gap-1",
+            )}
+          >
+            <span className="grid size-5 shrink-0 place-items-center">
+              <SquarePenIcon aria-hidden className={draftPenClassName} />
+            </span>
             {props.cardHeight && props.project ? (
               <ProjectFavicon
                 project={props.project}
@@ -262,7 +270,9 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
             <span
               className={cn(
                 "min-w-0 flex-1 truncate font-normal",
-                props.cardHeight ? "text-xs text-secondary-label" : "text-base text-foreground/90",
+                props.cardHeight
+                  ? "text-xs text-secondary-label"
+                  : "text-xs leading-5 text-sidebar-muted-foreground",
               )}
               dir={
                 !props.cardHeight
@@ -446,11 +456,6 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
           />
         );
       })}
-      <li
-        aria-hidden
-        data-testid="sidebar-draft-divider"
-        className="mx-2.5 my-1.5 h-px list-none bg-sidebar-border/60"
-      />
     </>
   );
 });

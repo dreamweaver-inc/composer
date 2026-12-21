@@ -188,6 +188,11 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     useRightPanelStore.getState().open(activeThreadRef, "pull-requests");
   };
   const addPullRequestsSurfaceStable = useStableCallback(addPullRequestsSurface);
+  const openLinearBoard = useStableCallback(() => {
+    if (!activeThreadRef) return;
+    // Reuse the saved surface so the board keeps the previous panel position and width.
+    useRightPanelStore.getState().open(activeThreadRef, "messenger");
+  });
   const addSubagentsSurface = () => {
     if (!activeThreadRef || !subagentsSurfaceAvailable) return;
     useRightPanelStore.getState().open(activeThreadRef, "subagents");
@@ -385,6 +390,7 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     addPullRequestSurfaceStable,
     addPullRequestsSurfaceStable,
     addSubagentsSurfaceStable,
+    openLinearBoard,
     closePreviewPanelStable,
     copyRightPanelFilePathStable,
     createBrowserSurface,

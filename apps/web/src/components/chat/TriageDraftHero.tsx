@@ -6,8 +6,7 @@ import { InlineButton } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 /**
- * The empty-draft hero for a triage session, in place of "What should we work on?".
- * Keeps the regular hero's heading-plus-one-line rhythm above the composer.
+ * The triage prompt replaces the regular new-chat greeting.
  */
 export function TriageDraftHero(props: {
   readonly machineLabel: string | null;

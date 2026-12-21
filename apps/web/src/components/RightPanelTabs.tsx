@@ -1,3 +1,4 @@
+import { LinearIcon } from "./Icons";
 import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
@@ -180,6 +181,7 @@ export interface RightPanelTabsProps {
   onAddTerminal: () => void;
   onAddDiff: () => void;
   onAddFiles: () => void;
+  onAddLinearBoard?: (() => void) | undefined;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
@@ -374,6 +376,7 @@ function RightPanelEmptyState(props: {
   onAddTerminal: () => void;
   onAddDiff: () => void;
   onAddFiles: () => void;
+  onAddLinearBoard?: (() => void) | undefined;
   onAddPullRequest: () => void;
   onAddPullRequests: () => void;
   onAddDevice: () => void;
@@ -456,6 +459,18 @@ function RightPanelEmptyState(props: {
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.device),
       onClick: props.onAddDevice,
     },
+    ...(props.onAddLinearBoard
+      ? [
+          {
+            label: msg("Linear board"),
+            icon: LinearIcon,
+            shortcut: "G",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddLinearBoard,
+          },
+        ]
+      : []),
     ...(props.onAddSubagents
       ? [
           {
@@ -681,6 +696,8 @@ function surfaceTitle(
       return `#${surface.number}`;
     case "pull-requests":
       return resolve(msg("Linked items"));
+    case "messenger":
+      return resolve(msg("Linear board"));
     case "subagents":
       return resolve(msg("Subagents"));
     case "issue":
@@ -785,6 +802,8 @@ function SurfaceIcon({
       );
     case "pull-requests":
       return <PullRequestGlyph.link className="size-3 shrink-0" />;
+    case "messenger":
+      return <LinearIcon className="size-3 shrink-0" />;
     case "subagents":
       return (
         <>
@@ -1421,6 +1440,18 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       disabledReason: messages(SURFACE_DISABLED_REASONS.device),
       onClick: props.onAddDevice,
     },
+    ...(props.onAddLinearBoard
+      ? [
+          {
+            label: msg("Linear board"),
+            icon: LinearIcon,
+            shortcut: "G",
+            available: true,
+            disabledReason: "",
+            onClick: props.onAddLinearBoard,
+          },
+        ]
+      : []),
     ...(props.onAddSubagents
       ? [
           {
@@ -1987,6 +2018,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddTerminal={props.onAddTerminal}
             onAddDiff={props.onAddDiff}
             onAddFiles={props.onAddFiles}
+            onAddLinearBoard={props.onAddLinearBoard}
             onAddPullRequest={props.onAddPullRequest}
             onAddPullRequests={props.onAddPullRequests}
             onAddDevice={props.onAddDevice}

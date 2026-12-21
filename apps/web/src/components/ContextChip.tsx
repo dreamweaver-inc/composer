@@ -27,7 +27,8 @@ const contextChipVariants = cva(
         "pr-closed": "[--context-chip-accent:var(--context-chip-pr-closed)]",
         skill: "[--context-chip-accent:var(--context-chip-skill)]",
         model: "[--context-chip-accent:var(--context-chip-model)]",
-        thread: "[--context-chip-accent:var(--context-chip-thread)]",
+        thread:
+          "h-[1.2em] rounded-sm bg-foreground/10 ps-0.5 pe-1 no-underline hover:bg-foreground/16 data-[state=invalid]:ring-1 data-[state=invalid]:ring-inset data-[state=invalid]:ring-current [--context-chip-accent:currentColor] [[data-thread-mention]+&]:ms-0.5",
         environment: "[--context-chip-accent:var(--context-chip-environment)]",
         citation: "[--context-chip-accent:var(--context-chip-citation)]",
         // PDF red reads as the invalid state, so only the icon carries it.
@@ -64,6 +65,7 @@ function ContextChip({ className, kind, state, shape, render, ...props }: Contex
     className: cn(contextChipVariants({ kind, state, shape }), className),
     "data-slot": "context-chip",
     "data-state": state,
+    "data-thread-mention": kind === "thread" ? "" : undefined,
   };
   return useRender({
     defaultTagName: "span",

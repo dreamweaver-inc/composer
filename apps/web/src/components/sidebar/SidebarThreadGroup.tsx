@@ -9,17 +9,14 @@ import {
   hasQueuedTurnStart,
   QUEUED_TURN_START_GRACE_MS,
 } from "@t3tools/client-runtime/state/thread-settled";
-import {
-  hasUnseenCompletion,
-  resolveThreadListRowStatus,
-  type ThreadListStatus,
-} from "@t3tools/client-runtime/state/thread-status";
+import { type ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import * as Schema from "effect/Schema";
 import { useLayoutEffect, useState } from "react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
+import { UnreadTurnMark } from "./SidebarStatusDot";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { observeResize } from "~/lib/observeResize";
 import { useUiStateStore } from "../../uiStateStore";
@@ -46,7 +43,9 @@ import { ThreadGroupIcon } from "../ProjectFavicon";
 import { projectIconTintClassName } from "../../projectIconColors";
 import {
   animateSidebarLayoutChanges,
+  hasUnreadSidebarTurn,
   resolveThreadLastVisitedAt,
+  sidebarRowStatus,
   type SidebarSection,
   type ThreadGroupDestination,
 } from "../Sidebar.logic";
@@ -100,28 +99,30 @@ const HEADING_STATUS_RANK: Partial<Record<ThreadListStatus, number>> = {
 };
 const UNREAD_DONE_RANK = 6;
 
-/** The status of the member whose row status is most urgent, or null when none has one. */
+// A working or blocked member can win the status slot while another has an unread result.
 function resolveHeadingStatus(
   members: readonly Thread[],
   localLastVisitedAtById: Readonly<Record<string, string>>,
 ) {
   let best: { status: ThreadListStatus; unread: boolean; goal: boolean; rank: number } | null =
     null;
+  let hasUnread = false;
   for (const thread of members) {
     const lastVisitedAt = resolveThreadLastVisitedAt(
       thread.lastVisitedAt,
       localLastVisitedAtById[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
     );
     const row = { ...thread, lastVisitedAt };
-    const status = resolveThreadListRowStatus(row);
-    const unread = status === "ready" && hasUnseenCompletion(row);
+    const status = sidebarRowStatus(row);
+    const unread = hasUnreadSidebarTurn(thread, lastVisitedAt);
+    hasUnread ||= unread;
     const rank =
       status === "ready" ? (unread ? UNREAD_DONE_RANK : undefined) : HEADING_STATUS_RANK[status];
     if (rank !== undefined && (best === null || rank < best.rank)) {
       best = { status, unread, goal: thread.goal?.status === "active", rank };
     }
   }
-  return best;
+  return { best, hasUnread };
 }
 
 /** The group of a heading's row id. Undefined for a thread row. */
@@ -315,11 +316,11 @@ export function SidebarThreadGroup(props: {
   const localLastVisitedAtById = useUiStateStore((state) =>
     collapsed ? state.threadLastVisitedAtById : null,
   );
-  const headingStatus = localLastVisitedAtById
+  const heading = localLastVisitedAtById
     ? resolveHeadingStatus(members, localLastVisitedAtById)
     : null;
-  const status = headingStatus
-    ? resolveThreadStatusPresentation(gt, { ...headingStatus, woke: false })
+  const status = heading?.best
+    ? resolveThreadStatusPresentation(gt, { ...heading.best, woke: false })
     : null;
   const pullRequestCount = threadGroupPullRequestCount(members);
   const pullRequestLabel = `${pullRequestCount}${props.outline.partial ? "+" : ""}`;
@@ -392,12 +393,13 @@ export function SidebarThreadGroup(props: {
         onClick={props.onToggle}
         className={cn(
           // The count ends where the rows' status icons end. A touch screen shows the menu button beside it.
-          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 any-pointer-coarse:pe-9 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "relative flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 any-pointer-coarse:pe-9 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           active
             ? "text-sidebar-foreground"
             : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
         )}
       >
+        {heading?.hasUnread ? <UnreadTurnMark /> : null}
         <ChevronDownIcon
           className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
         />
@@ -411,7 +413,7 @@ export function SidebarThreadGroup(props: {
                   setCutOffName(name.scrollWidth > name.clientWidth ? group.name : null),
                 );
               }}
-              className="min-w-0 flex-1 truncate"
+              className={cn("min-w-0 flex-1 truncate", heading?.hasUnread && "font-semibold")}
               dir={textDirection(group.name)}
             />
           }

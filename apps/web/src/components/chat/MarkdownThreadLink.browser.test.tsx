@@ -73,13 +73,6 @@ vi.mock(import("../../state/peerLinks"), () => ({
   useLinkedEnvironments: ((environmentId: string | null) =>
     environmentId === null ? new Map() : state.linked) as never,
 }));
-vi.mock(import("../ProjectFavicon"), () => ({
-  ProjectFavicon: () => (
-    <span role="img" aria-label="Essays project icon">
-      P
-    </span>
-  ),
-}));
 vi.mock(import("../ThreadChipHoverCard"), () => ({ ThreadChipHoverCard: () => <span /> }));
 vi.mock(import("../contextChipParts"), () => ({
   UnresolvedChip: ({ label }: { label: string }) => <span>{label}</span>,
@@ -152,7 +145,9 @@ it.each([{ legacy: false, encoded: false }])(
     );
     const link = screen.getByRole("link", { name: "Thread, Older essay" });
     await expect.element(link).toBeVisible();
-    await expect.element(screen.getByRole("img", { name: "Essays project icon" })).toBeVisible();
+    await vi.waitFor(() =>
+      expect(link.element().querySelector("[data-thread-character]")).toBeVisible(),
+    );
     await link.click();
     await vi.waitFor(() =>
       expect(screen.router?.state.location.pathname).toBe(

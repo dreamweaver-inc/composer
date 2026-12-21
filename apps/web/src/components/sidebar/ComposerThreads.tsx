@@ -203,13 +203,13 @@ export function ComposerIssueHeading({
   const shared = group.issue;
   const issue = shared && linearIssues(thread).find((link) => threadIssueKeysEqual(link, shared));
   return (
-    <li className="mt-1 grid list-none items-center">
+    <li className="mt-1 grid list-none items-center has-[[data-attention=unread]]:[&>button]:font-semibold">
       <button
         type="button"
         data-sidebar-row={group.id}
         aria-expanded={!group.collapsed}
         aria-description={issue?.title}
-        className="col-start-1 row-start-1 flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left text-sm font-normal text-sidebar-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-current"
+        className="relative col-start-1 row-start-1 flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2.5 text-left text-sm font-normal text-sidebar-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-current"
         onClick={() => toggle(group.id)}
       >
         <ChevronDownIcon className={cn("size-3.5 shrink-0", group.collapsed && "-rotate-90")} />
@@ -217,7 +217,7 @@ export function ComposerIssueHeading({
           {issue?.displayKey ?? gt`Other threads`}
         </span>
         <span className="ms-auto flex items-center gap-2 text-xs tabular-nums">
-          {group.collapsed ? <HiddenThreadDot threads={group.members} attentionOnly /> : null}
+          {group.collapsed ? <HiddenThreadDot threads={group.members} compact /> : null}
           {group.members.length}
         </span>
       </button>

@@ -430,6 +430,24 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "character-style",
+    title: msg("Character style"),
+    to: "/settings/appearance",
+    searchTerms: [msg("agents avatars faces sidebar mentions")],
+  },
+  {
+    id: "legacy-shapes",
+    title: msg("Enable legacy shapes"),
+    to: "/settings/appearance",
+    searchTerms: [msg("agents avatars faces sidebar mentions"), msg("Character style")],
+  },
+  {
+    id: "queue-cue-duration",
+    title: msg("Agent flash duration"),
+    to: "/settings/appearance",
+    searchTerms: [msg("Command Enter jump unread queue transition")],
+  },
+  {
     id: "sidebar-row-layout",
     title: msg("Sidebar thread rows"),
     to: "/settings/appearance",

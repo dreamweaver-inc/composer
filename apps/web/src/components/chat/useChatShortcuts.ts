@@ -263,6 +263,36 @@ export function useChatShortcuts(input: ChatShortcutsInput) {
             input.fallback(candidate) !== undefined,
       readContext: getShortcutContext,
     });
+    // Let focused editors and assigned window shortcuts handle their own keys.
+    // An unfocused chat uses the exact same send/skip path as the prompt.
+    if (
+      !command &&
+      !inSideChatPane &&
+      event.key === "Enter" &&
+      event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !event.shiftKey &&
+      !event.repeat &&
+      !event.isComposing &&
+      event.keyCode !== 229
+    ) {
+      const context = getShortcutContext();
+      if (
+        !context.composerFocus &&
+        !context.editableFocus &&
+        !context.terminalFocus &&
+        !context.previewFocus &&
+        !context.modelPickerOpen &&
+        !doc.querySelector(ESCAPE_LAYER_SELECTOR) &&
+        !resolveShortcutCommand(event, keybindings, { context }) &&
+        input.composerRef.current?.submitFromChat(event)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      return;
+    }
     if (!command || (inSideChatPane && !SIDE_CHAT_PANE_COMMANDS.has(command))) return;
     if (isRightPanelShortcutBlockedByContextMenu(command)) return;
     const isBlockedByOpenLayer =

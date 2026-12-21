@@ -4,10 +4,12 @@ import {
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, RunId, ThreadId, type ScopedThreadRef } from "@t3tools/contracts";
+import * as Schema from "effect/Schema";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
 import { useClosedViewStore } from "./closedViewStore";
+import { readLocalStorageValue, writeLocalStorageValue } from "./hooks/useLocalStorage";
 import { resolveStorage } from "./lib/storage";
 import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
@@ -28,6 +30,7 @@ const RIGHT_PANEL_KINDS = [
   "terminal",
   "pull-request",
   "pull-requests",
+  "messenger",
   "subagents",
   "issue",
   "thread",
@@ -92,6 +95,7 @@ export type RightPanelSurface =
       detailTab?: PullRequestDetailTab;
     }
   | { id: "pull-requests"; kind: "pull-requests" }
+  | { id: "messenger"; kind: "messenger" }
   | { id: "subagents"; kind: "subagents" }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
@@ -359,6 +363,8 @@ const singletonSurface = (
       return { id: "files", kind };
     case "pull-requests":
       return { id: "pull-requests", kind };
+    case "messenger":
+      return { id: "messenger", kind };
     case "subagents":
       return { id: "subagents", kind };
     case "device":
@@ -1855,6 +1861,92 @@ export function withoutConversationSurfaces(state: ThreadRightPanelState): Threa
   }
   const fallback = surfaces[0];
   return fallback ? { ...state, surfaces, activeSurfaceId: fallback.id } : EMPTY_THREAD_STATE;
+}
+
+// A narrow window uses a temporary details popover. Carry it through navigation, never a reload.
+let chatDetailsPopoverOpen = false;
+const CHAT_LAYOUT_KEY = "composer:chat-panel-layout";
+const ChatLayout = Schema.NullOr(
+  Schema.Struct({
+    details: Schema.Boolean,
+    right: Schema.Literals(["closed", "open", "queue"]),
+  }),
+);
+
+function chatLayout(state: RightPanelStoreState, key: string): NonNullable<typeof ChatLayout.Type> {
+  const panel = state.byThreadKey[key];
+  return {
+    details: state.threadPanelVisibilityByThreadKey[key]?.inlineOpen ?? true,
+    right: !panel?.isOpen ? "closed" : panel.activeSurfaceId === "messenger" ? "queue" : "open",
+  };
+}
+
+/** Only the foreground chat owns the layout. Terminals, files and previews stay with their thread. */
+export function bindChatPanelLayout(key: string) {
+  const saved = readLocalStorageValue(CHAT_LAYOUT_KEY, null, ChatLayout);
+  const state = useRightPanelStore.getState();
+  const current = chatLayout(state, key);
+  const remember = (layout: typeof current) =>
+    writeLocalStorageValue(CHAT_LAYOUT_KEY, layout, null, ChatLayout, { keepRejected: true });
+
+  if (!saved) {
+    remember(current);
+  } else if (
+    (state.threadPanelVisibilityByThreadKey[key]?.popoverOpen ?? false) !==
+      chatDetailsPopoverOpen ||
+    current.details !== saved.details ||
+    current.right !== saved.right
+  ) {
+    const byThreadKey = updateThreadStateMap(state.byThreadKey, key, (panel) => {
+      if (current.right === saved.right) return panel;
+      const { maximized: _maximized, ...rest } = panel;
+      if (saved.right === "closed") return { ...rest, isOpen: false };
+      // Keep the saved compact surface id across upgrades to the Linear board.
+      if (saved.right === "queue") return upsertSurface(rest, singletonSurface("messenger"));
+      const activeSurfaceId =
+        panel.activeSurfaceId === "messenger"
+          ? (panel.surfaces.find((surface) => surface.kind !== "messenger")?.id ?? null)
+          : panel.activeSurfaceId;
+      return { ...rest, isOpen: true, activeSurfaceId };
+    });
+    const threadPanelVisibilityByThreadKey = updateThreadPanelVisibilityMap(
+      state.threadPanelVisibilityByThreadKey,
+      key,
+      () => ({ inlineOpen: saved.details, popoverOpen: chatDetailsPopoverOpen }),
+    );
+    useRightPanelStore.setState({ byThreadKey, threadPanelVisibilityByThreadKey });
+  }
+
+  const unsubscribe = useRightPanelStore.subscribe((next, previous) => {
+    if (
+      next.byThreadKey[key] === previous.byThreadKey[key] &&
+      next.threadPanelVisibilityByThreadKey[key] === previous.threadPanelVisibilityByThreadKey[key]
+    )
+      return;
+    const before = chatLayout(previous, key);
+    const after = chatLayout(next, key);
+    if (before.details !== after.details || before.right !== after.right) {
+      remember(after);
+    }
+  });
+  return () => {
+    unsubscribe();
+    const visibility = useRightPanelStore.getState().threadPanelVisibilityByThreadKey;
+    chatDetailsPopoverOpen = visibility[key]?.popoverOpen ?? false;
+    // An open portal left on the old thread would play its exit animation on the way back.
+    if (chatDetailsPopoverOpen) {
+      useRightPanelStore.setState({
+        threadPanelVisibilityByThreadKey: updateThreadPanelVisibilityMap(
+          visibility,
+          key,
+          (item) => ({
+            ...item,
+            popoverOpen: false,
+          }),
+        ),
+      });
+    }
+  };
 }
 
 export function selectThreadRightPanelState(

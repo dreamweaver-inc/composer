@@ -702,7 +702,6 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   const environments = useEnvironmentIdentities();
   const machines = useEnvironmentMachines();
   const providerEntries = useAtomValue(sidebarProviderEntriesAtom);
-  const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const spansEnvironments = projectGroupsSpanEnvironments(useSidebarProjectGroups());
   const [several, setSeveral] = useState<boolean | null>(null);
   const [seed, setSeed] = useState<number | null>(null);
@@ -816,7 +815,6 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 project={sample.project}
                 projectDisplayName={sample.project.title}
                 providerEntryByInstanceId={entries}
-                timestampFormat={timestampFormat}
                 onThreadClick={noop}
                 onThreadActivate={noop}
                 onStartRename={noop}
@@ -829,10 +827,9 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 onSettle={noop}
                 onActionSweepStart={noop}
                 onUnsettle={noop}
-                onSnooze={noop}
+                onMarkUnread={noop}
                 onUnsnooze={noop}
                 onUnpin={noop}
-                onAcknowledgeWoke={noop}
               />
             ))}
           </ul>

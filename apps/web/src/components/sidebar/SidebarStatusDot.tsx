@@ -3,12 +3,15 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/model
 import { msg, useMessages } from "gt-react";
 import { cn } from "~/lib/utils";
 import { useUiStateStore } from "../../uiStateStore";
-import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
+import {
+  hasUnreadSidebarTurn,
+  resolveSidebarFolderDot,
+  resolveThreadLastVisitedAt,
+} from "../Sidebar.logic";
 
 const FOLDER_DOT_CLASS_NAME = {
-  attention: "bg-warning",
   failed: "bg-error",
-  unread: "bg-success",
+  attention: "bg-warning",
   working: "bg-info",
 } as const;
 
@@ -19,47 +22,54 @@ const FOLDER_DOT_LABEL = {
   working: msg({ context: "project folder status, read after its name" })`, working`,
 } as const;
 
-export function AttentionDot({ kind }: { kind: "attention" | "failed" }) {
+export function UnreadTurnMark() {
   return (
     <span
       aria-hidden
-      data-attention={kind}
-      className={cn(
-        "pointer-events-none flex size-3.5 shrink-0 items-center justify-center rounded-full",
-        kind === "attention" ? "bg-warning/15" : "bg-error/15",
-      )}
+      data-attention="unread"
+      className="pointer-events-none absolute end-0 top-1/2 z-10 h-5 w-[3px] -translate-y-1/2 rounded-full bg-white light:bg-black forced-colors:bg-current"
+    />
+  );
+}
+
+export function FailureDot() {
+  return (
+    <span
+      aria-hidden
+      data-attention="failed"
+      className="pointer-events-none flex size-3.5 shrink-0 items-center justify-center rounded-full bg-error/15"
     >
-      <span
-        className={cn("size-2 rounded-full forced-colors:bg-current", FOLDER_DOT_CLASS_NAME[kind])}
-      />
+      <span className="size-2 rounded-full bg-error forced-colors:bg-current" />
     </span>
   );
 }
 
 export function HiddenThreadDot({
   threads,
-  attentionOnly = false,
+  compact = false,
 }: {
   threads: readonly EnvironmentThreadShell[];
-  attentionOnly?: boolean;
+  compact?: boolean;
 }) {
   const m = useMessages();
   const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
-  const dot = resolveSidebarFolderDot(
-    threads.map((thread) => ({
-      ...thread,
-      lastVisitedAt: resolveThreadLastVisitedAt(
-        thread.lastVisitedAt,
-        localLastVisitedAtById[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
-      ),
-    })),
-  );
-  const urgent = dot === "attention" || dot === "failed";
-  if (!dot || (attentionOnly && !urgent)) return null;
+  const rows = threads.map((thread) => ({
+    ...thread,
+    lastVisitedAt: resolveThreadLastVisitedAt(
+      thread.lastVisitedAt,
+      localLastVisitedAtById[scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id))],
+    ),
+  }));
+  const dot = rows.some((row) => hasUnreadSidebarTurn(row, row.lastVisitedAt))
+    ? "unread"
+    : resolveSidebarFolderDot(rows);
+  if (!dot || (compact && dot !== "unread" && dot !== "failed")) return null;
   return (
     <>
-      {attentionOnly && urgent ? (
-        <AttentionDot kind={dot} />
+      {dot === "unread" ? (
+        <UnreadTurnMark />
+      ) : compact && dot === "failed" ? (
+        <FailureDot />
       ) : (
         <span className={cn("size-1.5 shrink-0 rounded-full", FOLDER_DOT_CLASS_NAME[dot])} />
       )}

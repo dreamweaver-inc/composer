@@ -17,6 +17,7 @@ type ChatRightPanelProps = Omit<
 > & {
   readonly threadRef: ScopedThreadRef;
   readonly sheet: boolean;
+  readonly compact: boolean;
   readonly maximized: boolean;
   readonly workspaceLayoutElement: HTMLElement | null;
   readonly widthStorageKey: string | undefined;
@@ -33,6 +34,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   const {
     threadRef,
     sheet,
+    compact,
     workspaceLayoutElement,
     widthStorageKey,
     sheetAnimationDurationMs,
@@ -43,7 +45,8 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   } = props;
   const inlineSize = usePreviewPanelInlineSize({
     container: workspaceLayoutElement,
-    widthStorageKey,
+    compact,
+    widthStorageKey: compact ? "composer:pr-queue-width" : widthStorageKey,
   });
   const previewState = useThreadPreviewState(threadRef);
   const resolvePreviewRuntimeTabId = (tabId: string) =>
@@ -63,6 +66,7 @@ export function ChatRightPanel(props: ChatRightPanelProps) {
   }
   return (
     <RightPanelSheet
+      compact={compact}
       animationDurationMs={sheetAnimationDurationMs}
       open={tabs.open === true}
       onClose={onCloseSheet}
