@@ -243,25 +243,6 @@ export function JumpHintBadge(props: { label: string }) {
 export const JUMP_HINT_SLOT_CLASS_NAME =
   "grid justify-items-end [&>*]:col-start-1 [&>*]:row-start-1 [&>:not([data-jump-hint])]:invisible";
 
-function WorkingDots() {
-  return (
-    <span
-      aria-hidden
-      ref={observeVisibleAnimation}
-      className="composer-working-dots grid grid-cols-3 gap-0.5 text-sidebar-foreground"
-    >
-      {/* Each column lights from the bottom up, with a slight stagger across the square. */}
-      {[440, 520, 600, 220, 300, 380, 0, 80, 160].map((delay) => (
-        <span
-          key={delay}
-          className="size-0.75 rounded-full bg-current"
-          style={{ animationDelay: `${delay - 1200}ms` }}
-        />
-      ))}
-    </span>
-  );
-}
-
 function WorkingDuration(props: { environmentId: EnvironmentId; startedAt: string | null }) {
   const startedMs = props.startedAt !== null ? Date.parse(props.startedAt) : Number.NaN;
   if (Number.isNaN(startedMs)) return null;
@@ -1333,12 +1314,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   };
 
   const compact = props.layout === DEFAULT_SIDEBAR_ROW_LAYOUT;
+  const working = status === "working" || status === "preparing";
   const character =
     compact && props.characterIndex !== undefined ? (
-      <ThreadCharacter index={props.characterIndex} />
+      <ThreadCharacter index={props.characterIndex} working={working} />
     ) : null;
   const fixedActions = compact && variantAction === "settle";
-  const working = status === "working" || status === "preparing";
   const attention = threadAttentionKind(status);
   const snoozeButton = showSnoozeButton ? (
     <SnoozeMenuButton
@@ -1357,17 +1338,26 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         <span
           className={cn(
             "peer/snooze absolute inset-x-0 -inset-y-1 flex items-stretch justify-center rounded-md opacity-0 has-[:focus-visible]:opacity-100",
-            working || attention ? "hover:opacity-100" : "group-any-hover/sidebar-row:opacity-100",
+            attention ? "hover:opacity-100" : "group-any-hover/sidebar-row:opacity-100",
             snoozeMenuOpen && "opacity-100",
           )}
         >
           {snoozeButton}
         </span>
       ) : null}
-      {(working || attention) && !snoozeMenuOpen ? (
+      {attention && !snoozeMenuOpen ? (
         <span className="pointer-events-none peer-hover/snooze:invisible peer-has-[:focus-visible]/snooze:invisible">
-          {attention ? <AttentionDot kind={attention} /> : <WorkingDots />}
+          <AttentionDot kind={attention} />
         </span>
+      ) : working && !snoozeMenuOpen ? (
+        // The moving character says a thread is working. Reduced motion needs something still.
+        <span
+          className={cn(
+            "pointer-events-none hidden size-2 rounded-full bg-info motion-reduce:block forced-colors:bg-current",
+            snoozeButton &&
+              "group-any-hover/sidebar-row:invisible peer-has-[:focus-visible]/snooze:invisible",
+          )}
+        />
       ) : null}
     </span>
   ) : null;
@@ -2310,7 +2300,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             <div
               className={cn(
                 "flex min-w-0 flex-1 items-center gap-1.5 overflow-x-clip",
-                compact && "items-start gap-2 @max-[19rem]/row:gap-1",
+                compact && "-ms-1.5 items-start gap-2 ps-1.5 @max-[19rem]/row:gap-1",
                 LINE_BADGE_ROOM_CLASS_NAME,
               )}
             >
